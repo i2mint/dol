@@ -35,6 +35,7 @@ from dol.base import Collection, KvReader, KvPersister
 from dol.trans import wrap_kvs, store_decorator, filt_iter, _wrap_store
 from dol.naming import mk_pattern_from_template_and_format_dict
 from dol.paths import mk_relative_path_store
+from dol.atomic import DFLT_RETRY, TEMP_NAME_PATTERN, atomic_write
 
 file_sep = os.path.sep
 inf = float("infinity")
@@ -877,13 +878,40 @@ class FileBytesPersister(LocalFileDeleteMixin, FileBytesReader, KvPersister):
     # _make_dirs_if_missing = False
     _write: "Callable | None" = None
 
+    _atomic: bool = False
+
     def __init__(
-        self, *args, delete_func=None, write_open_kwargs=None, write_func=None, **kwargs
+        self,
+        *args,
+        delete_func=None,
+        write_open_kwargs=None,
+        write_func=None,
+        atomic: bool = False,
+        **kwargs,
     ):
         """Initialize FileBytesPersister.
 
         Args:
             *args: Passed to parent classes
+            atomic: ``True`` for a store safe to read while another process writes
+                it (i2mint/dol#213, #210): each value is written to a hidden
+                temporary file beside its target, then renamed over it
+                (:func:`dol.atomic.atomic_write`), so a reader sees the old value or
+                the new, never a partial one, and a write killed half way leaves the
+                old value whole. It also sets the defaults that go with it:
+                ``read_retry=DFLT_RETRY`` (Windows refuses the rename while a reader
+                has the file open; the read retries the same way) and
+                ``strict_key_errors=True`` (a full disk is an ``OSError``, not a
+                missing key); either can still be passed explicitly.
+                ``atomic_write``'s temporary files are never listed (they are
+                hidden; with ``include_hidden=True`` they are skipped too). Folders
+                are not made: wrap with :func:`mk_dirs_if_missing` for that.
+                Deletes are not retried (pass ``delete_func=atomic_delete`` for
+                that on Windows). For other write options (``fsync=True``,
+                ``perms=``) pass ``write_func=functools.partial(atomic_write, ...)``
+                instead: neither it nor ``write_open_kwargs`` combines with
+                ``atomic=True``, so a text store writes UTF-8, its default.
+                Default ``False``: values are written in place, as before.
             write_open_kwargs: Optional mapping of keyword arguments for the builtin
                 ``open`` used to write each value file, merged over the class
                 defaults (``_write_open_kwargs``). Use it for e.g. ``opener=`` (to
@@ -917,7 +945,28 @@ class FileBytesPersister(LocalFileDeleteMixin, FileBytesReader, KvPersister):
 
             **kwargs: Passed to parent classes
         """
+        if atomic:
+            conflicting = [
+                name
+                for name, value in [
+                    ("write_func", write_func),
+                    ("write_open_kwargs", write_open_kwargs),
+                ]
+                if value
+            ]
+            if conflicting:
+                raise ValueError(
+                    f"atomic=True writes with atomic_write: drop {conflicting}, or "
+                    "pass write_func=functools.partial(atomic_write, ...) without "
+                    "atomic=True"
+                )
+            write_func = atomic_write
+            kwargs.setdefault("read_retry", DFLT_RETRY)
+            kwargs.setdefault("strict_key_errors", True)
+            self._atomic = True
         super().__init__(*args, **kwargs)
+        if atomic and isinstance(getattr(self, "_init_kwargs", None), dict):
+            self._init_kwargs["atomic"] = True  # so the repr rebuilds an atomic store
         if delete_func is not None:
             self._delete_func = delete_func
         if write_open_kwargs:
@@ -929,6 +978,19 @@ class FileBytesPersister(LocalFileDeleteMixin, FileBytesReader, KvPersister):
                     "write_func itself (e.g. functools.partial(atomic_write, perms=...))"
                 )
             self._write = write_func
+
+    def _walked_key_filter(self):
+        """The walk's key filter, which also drops :func:`~dol.atomic.atomic_write`'s
+        temporary files when the store writes atomically and lists hidden files
+        (otherwise they are hidden, so never walked)."""
+        keep = super()._walked_key_filter()
+        if not (self._atomic and self.include_hidden):
+            return keep
+
+        def keep_non_temp(k):
+            return keep(k) and not TEMP_NAME_PATTERN.fullmatch(os.path.basename(k))
+
+        return keep_non_temp
 
     def _check_value_before_open(self, v):
         """Raise if ``v`` can't be written, *before* the file is opened (and so
