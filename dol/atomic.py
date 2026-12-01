@@ -1094,6 +1094,9 @@ def _is_held(entered) -> bool:
 # ---------------------------------------------------------------------------
 # locked_update: update_json's locked read-modify-write, for any read-write store
 
+#: Values ``change`` cannot mutate in place, so :func:`locked_update` refuses them.
+_IMMUTABLE = (str, bytes, int, float, complex, tuple, frozenset, type(None))
+
 
 def locked_update(
     store,
@@ -1112,13 +1115,19 @@ def locked_update(
     value in place (and may raise, to write nothing), then write it back with
     ``store[key] = value``, only if ``snapshot`` of it changed. So a no-op neither
     creates the key nor rewrites it. What ``change`` returns is handed back, never
-    written.
+    written. The value must be mutable (a dict, a list...): an immutable one
+    (``str``, ``bytes``, a number, a tuple) raises ``TypeError``, as nothing done to
+    it could be written. A store that hands back its own object (a ``dict``, a
+    cache) keeps what a failing ``change`` did to it before raising; a store that
+    reads a fresh copy (files) keeps nothing.
 
-    The read is strict: only a ``KeyError`` starts from ``default()``; any other error
-    propagates. So use a store whose ``KeyError`` means "missing" and nothing else:
-    ``Files(rootdir, atomic=True)`` (or ``strict_key_errors=True``) rather than a
-    plain ``Files``, which reports a permission error as a ``KeyError`` too, and
-    "default plus this change" would then overwrite what could not be read.
+    The read is strict: a ``KeyError`` starts from ``default()`` only when ``key in
+    store`` is false too (a decoder's ``KeyError`` on a stored value propagates); any
+    other error propagates. So use a store whose ``KeyError`` means "missing" and
+    nothing else: ``Files(rootdir, atomic=True)`` (atomic writes and
+    ``strict_key_errors=True``) rather than a plain ``Files``, which reports a
+    permission error as a ``KeyError`` too, and "default plus this change" would then
+    overwrite what could not be read.
 
     :param store: A read-write mapping. For readers in other processes never to see a
         half-written value, its writes must be atomic (``Files(..., atomic=True)``).
@@ -1134,7 +1143,9 @@ def locked_update(
     :param snapshot: What is compared before and after ``change`` to decide whether
         to write: deterministic, and different whenever the stored value would be.
         Default ``pickle.dumps`` (``1`` and ``True`` differ, unlike ``==``); pass the
-        store's own encoder (e.g. ``json.dumps``) to compare what is written.
+        store's own encoder (e.g. ``json.dumps``) to compare what is written, and for
+        values pickle refuses (functions, open files). A set or shared references
+        may pickle differently with no real change: one needless write, no loss.
     :param warn_unlocked: Warn when the lock is not held (read-only folder,
         filesystem without locks), so the loss of the guarantee is not silent.
 
@@ -1162,12 +1173,19 @@ def locked_update(
             )
         try:
             value = store[key]
-        except KeyError:
+        except KeyError as e:
+            if key in store:
+                raise  # stored, but could not be read: never overwrite it
             if default is None:
                 raise KeyError(
                     f"locked_update: the key must exist (default=None): {key!r}"
-                ) from None
+                ) from e
             value = default()
+        if isinstance(value, _IMMUTABLE):
+            raise TypeError(
+                f"locked_update changes the value in place, so it cannot update a "
+                f"{type(value).__name__} ({key!r})"
+            )
         before = snapshot(value)
         result = change(value)
         if snapshot(value) != before:

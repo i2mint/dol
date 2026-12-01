@@ -79,11 +79,30 @@ def test_a_failing_change_writes_nothing(tmp_path):
     assert store["k.json"] == {"n": 1}
 
 
-def test_a_change_that_equals_but_differs_is_written():
-    # 1 == True, but a store would write them differently
-    store = {"k": {"flag": 1}}
-    locked_update(store, "k", lambda d: d.update(flag=True), lock=threading.Lock())
-    assert store["k"]["flag"] is True
+def test_a_change_that_equals_but_differs_is_written(tmp_path):
+    # 1 == True, but a store writes them differently (a dict store would not show it)
+    store = JsonFiles(str(tmp_path))
+    store["k.json"] = {"flag": 1}
+    locked_update(
+        store, "k.json", lambda d: d.update(flag=True), lock=threading.Lock()
+    )
+    assert store["k.json"]["flag"] is True
+
+
+def test_an_immutable_value_is_refused():
+    with pytest.raises(TypeError, match="in place"):
+        locked_update({"k": "hello"}, "k", str.upper, lock=threading.Lock())
+
+
+def test_a_stored_value_that_cannot_be_decoded_is_not_overwritten():
+    class Undecodable(dict):
+        def __getitem__(self, k):
+            raise KeyError("payload")  # e.g. a value_decoder indexing a field
+
+    store = Undecodable(k={"other": 1})
+    with pytest.raises(KeyError, match="payload"):
+        locked_update(store, "k", lambda d: d.update(a=1), lock=threading.Lock())
+    assert dict.__getitem__(store, "k") == {"other": 1}
 
 
 def test_other_read_errors_propagate():
@@ -130,9 +149,10 @@ def test_concurrent_updates_through_a_file_lock_lose_nothing(tmp_path):
 
 
 def test_without_the_lock_the_same_updates_are_lost(tmp_path):
-    # the control: the test above would catch a locked_update that did not lock
+    # the control: this race does lose updates without a lock (the deterministic guard
+    # that locked_update holds it is test_reads_and_writes_inside_the_lock)
     store = JsonFiles(str(tmp_path))
-    barrier = threading.Barrier(8)
+    barrier = threading.Barrier(8, timeout=30)
 
     def bump(d):
         n = d.get("n", 0)
