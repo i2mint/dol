@@ -903,13 +903,15 @@ class FileBytesPersister(LocalFileDeleteMixin, FileBytesReader, KvPersister):
                 has the file open; the read retries the same way) and
                 ``strict_key_errors=True`` (a full disk is an ``OSError``, not a
                 missing key); either can still be passed explicitly.
-                ``atomic_write``'s temporary files are never keys (they are hidden;
-                with ``include_hidden=True`` they are skipped too). Folders are not
-                made: wrap with :func:`mk_dirs_if_missing` for that. For other write
-                options (``fsync=True``, ``perms=``) pass
-                ``write_func=functools.partial(atomic_write, ...)`` instead: it
-                cannot be combined with ``atomic=True``. Default ``False``: values
-                are written in place, as before.
+                ``atomic_write``'s temporary files are never listed (they are
+                hidden; with ``include_hidden=True`` they are skipped too). Folders
+                are not made: wrap with :func:`mk_dirs_if_missing` for that.
+                Deletes are not retried (pass ``delete_func=atomic_delete`` for
+                that on Windows). For other write options (``fsync=True``,
+                ``perms=``) pass ``write_func=functools.partial(atomic_write, ...)``
+                instead: neither it nor ``write_open_kwargs`` combines with
+                ``atomic=True``, so a text store writes UTF-8, its default.
+                Default ``False``: values are written in place, as before.
             write_open_kwargs: Optional mapping of keyword arguments for the builtin
                 ``open`` used to write each value file, merged over the class
                 defaults (``_write_open_kwargs``). Use it for e.g. ``opener=`` (to
@@ -963,6 +965,8 @@ class FileBytesPersister(LocalFileDeleteMixin, FileBytesReader, KvPersister):
             kwargs.setdefault("strict_key_errors", True)
             self._atomic = True
         super().__init__(*args, **kwargs)
+        if atomic and isinstance(getattr(self, "_init_kwargs", None), dict):
+            self._init_kwargs["atomic"] = True  # so the repr rebuilds an atomic store
         if delete_func is not None:
             self._delete_func = delete_func
         if write_open_kwargs:

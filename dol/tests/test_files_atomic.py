@@ -18,7 +18,9 @@ from dol.filesys import mk_dirs_if_missing
 OLD, NEW = b"o" * 100_000, b"n" * 100_000
 
 # A child that writes NEW through an atomic store, stops half way (after the temp file
-# holds the first half), says so, and waits to be killed.
+# holds the first half), says so, and waits to be killed. It patches the private
+# ``atomic._as_chunks`` (how atomic_write splits its data) and relies on a 50 kB chunk
+# reaching the file at once (larger than the BufferedWriter buffer).
 _HALF_WRITER = textwrap.dedent(
     """
     import sys, time
@@ -48,7 +50,7 @@ def test_a_write_killed_half_way_leaves_the_old_value_whole(tmp_path):
         env=env,
     )
     try:
-        assert child.stdout.readline() == b"half\n"
+        assert child.stdout.readline().strip() == b"half"  # \r\n on Windows
         (temp,) = interrupted_writes(tmp_path)  # the half-written value, beside k
         assert os.path.getsize(temp) == len(NEW) // 2
     finally:
@@ -143,9 +145,10 @@ def test_text_and_json_stores_write_atomically(tmp_path, monkeypatch):
 
 def test_folders_are_made_by_mk_dirs_if_missing(tmp_path):
     s = mk_dirs_if_missing(Files)(str(tmp_path), atomic=True)
-    s["a/b/k"] = b"v"
-    assert s["a/b/k"] == b"v"
-    assert list(s) == ["a/b/k"]
+    key = os.path.join("a", "b", "k")  # keys use os.sep
+    s[key] = b"v"
+    assert s[key] == b"v"
+    assert list(s) == [key]
 
 
 def test_temps_are_skipped_even_when_hidden_files_are_listed(tmp_path):
