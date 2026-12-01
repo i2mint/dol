@@ -1,0 +1,47 @@
+{
+  "collection_duration_seconds": 6.193927049636841,
+  "commit_message": "FileLock: re-resolve the lock path only when the target file changed (#214)\n\nFileLock resolved its target with realpath (one lstat per path component) on\nevery entry. It now remembers the identity of the file the path named when it\nresolved (one lstat, plus a stat through a symlink) and resolves again only when\nthat identity changed or cannot be told (missing file, no inode numbers).\nA retargeted link, a replaced file and another working directory are still\nfollowed. Measured on a 13-component path: entry 50.7 -> 8.4 us,\nLockedAppender.append 68 -> 18 us.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+  "commit_sha": "d0708721857d22c88ab35848c9ffa3e4c19c0748",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 13241,
+      "comment_lines_ratio": 0.05439055548937534,
+      "docs_lines": 28278,
+      "empty_lines": 30122,
+      "empty_lines_ratio": 0.12373327637270326,
+      "files_analyzed": 570,
+      "function_lines": 102135,
+      "function_lines_ratio": 0.41954379464597463,
+      "mean_lines_per_function": 16.425699581859117,
+      "num_classes": 1547,
+      "num_functions": 6218,
+      "pypi_version": "0.4.4",
+      "total_lines": 243443
+    },
+    "wily": {
+      "cyclomatic_avg": 0.0,
+      "error": "wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...\nTry 'wily report --help' for help.\n\nError: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.\n",
+      "files_analyzed": 0,
+      "maintainability_index": 0.0,
+      "total_loc": 0
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-01T15:15:05Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/dol/actions/runs/46676538198",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-01T15:15:12.994143Z",
+  "workflow_status": {}
+}
