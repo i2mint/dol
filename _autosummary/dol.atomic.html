@@ -404,8 +404,11 @@ a one-off section, use
 <p>The lock file is a separate sidecar, not <code class="docutils literal notranslate"><span class="pre">path</span></code> itself, so that
 <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a> replacing <code class="docutils literal notranslate"><span class="pre">path</span></code> does not swap the file being locked. It sits
 next to the real file (symlinks resolved, as <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a> resolves them), so
-every link to one file shares one lock. The path is resolved each time the lock is
-entered (a link retargeted <em>while</em> it is held is not followed).</p>
+every link to one file shares one lock. The path is resolved again on every entry
+where a cheap check fails (#214): the target is not itself a symlink and its folder
+is still the lock file’s folder (<code class="docutils literal notranslate"><span class="pre">stat</span></code> of both). So a retargeted link, a moved
+folder or a changed working directory are followed, as before; a link retargeted
+<em>while</em> the lock is held is not.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lock</span> <span class="o">=</span> <span class="n">FileLock</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(),</span> <span class="s2">"data.json"</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">lock</span><span class="p">:</span>
@@ -879,7 +882,7 @@ usual umask mode.</p></li>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=dca52136"></script>
+</div><script src="../_static/documentation_options.js?v=75e55550"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

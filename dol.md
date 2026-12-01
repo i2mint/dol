@@ -1,4 +1,4 @@
-> built 2026-11-26 13:50 UTC from 537e9fd (master) · dol 0.4.4. Details: build_info.json
+> built 2026-12-01 15:24 UTC from 2bb8ac3 (master) · dol 0.4.5. Details: build_info.json
 
 # index.html.md
 
@@ -572,8 +572,11 @@ a one-off section, use
 The lock file is a separate sidecar, not `path` itself, so that
 [`atomic_write()`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_write) replacing `path` does not swap the file being locked. It sits
 next to the real file (symlinks resolved, as [`atomic_write()`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_write) resolves them), so
-every link to one file shares one lock. The path is resolved each time the lock is
-entered (a link retargeted *while* it is held is not followed).
+every link to one file shares one lock. The path is resolved again on every entry
+where a cheap check fails (#214): the target is not itself a symlink and its folder
+is still the lock file’s folder (`stat` of both). So a retargeted link, a moved
+folder or a changed working directory are followed, as before; a link retargeted
+*while* the lock is held is not.
 
 ```pycon
 >>> import tempfile
@@ -18174,7 +18177,7 @@ See `zip_compress` for usage examples.
 
 # About this build
 
-This documentation was built on **2026-11-26 13:50 UTC** from commit <a href="https://github.com/i2mint/dol/commit/537e9fde785c8e3c5a3911d4c6a92ec5a5d00e8d"><code>537e9fd</code></a> on branch <code>master</code>, for **dol 0.4.4** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-01 15:24 UTC** from commit <a href="https://github.com/i2mint/dol/commit/2bb8ac3579146188b0b105af3ab46126f650c032"><code>2bb8ac3</code></a> on branch <code>master</code>, for **dol 0.4.5** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -18183,9 +18186,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                   |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/dol/commit/537e9fde785c8e3c5a3911d4c6a92ec5a5d00e8d"><code>537e9fde785c8e3c5a3911d4c6a92ec5a5d00e8d</code></a> |
+| Commit              | <a href="https://github.com/i2mint/dol/commit/2bb8ac3579146188b0b105af3ab46126f650c032"><code>2bb8ac3579146188b0b105af3ab46126f650c032</code></a> |
 | Branch              | <code>master</code>                                                                                                                               |
-| Tags at this commit | <code>0.4.4</code>                                                                                                                                |
+| Tags at this commit | <code>0.4.5</code>                                                                                                                                |
 | Working tree        | clean                                                                                                                                             |
 | Remote              | <code>https://github.com/i2mint/dol</code>                                                                                                        |
 
@@ -18194,9 +18197,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/dol</code>                                                                    |
-| Run          | <a href="https://github.com/i2mint/dol/actions/runs/45832692591">45832692591</a>           |
+| Run          | <a href="https://github.com/i2mint/dol/actions/runs/46678162736">46678162736</a>           |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>601832850dafc4250489820caa4a78c425a1a9ae</code> (in the history of the built commit) |
+| Event commit | <code>3bb6941628f847a2b96e6e7debc02d77e579dc08</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -18221,13 +18224,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/dol/0.4.4/">0.4.4</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/dol/0.4.5/">0.4.5</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 537e9fde785c8e3c5a3911d4c6a92ec5a5d00e8d
+git checkout 2bb8ac3579146188b0b105af3ab46126f650c032
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

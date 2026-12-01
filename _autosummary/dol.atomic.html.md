@@ -90,8 +90,11 @@ a one-off section, use
 The lock file is a separate sidecar, not `path` itself, so that
 [`atomic_write()`](#dol.atomic.atomic_write) replacing `path` does not swap the file being locked. It sits
 next to the real file (symlinks resolved, as [`atomic_write()`](#dol.atomic.atomic_write) resolves them), so
-every link to one file shares one lock. The path is resolved each time the lock is
-entered (a link retargeted *while* it is held is not followed).
+every link to one file shares one lock. The path is resolved again on every entry
+where a cheap check fails (#214): the target is not itself a symlink and its folder
+is still the lock file’s folder (`stat` of both). So a retargeted link, a moved
+folder or a changed working directory are followed, as before; a link retargeted
+*while* the lock is held is not.
 
 ```pycon
 >>> import tempfile
