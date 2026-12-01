@@ -510,6 +510,94 @@ def test_filelock_follows_a_retargeted_link_and_a_changed_cwd(tmp_path, monkeypa
     rel.close()
 
 
+def _count_resolutions(monkeypatch):
+    """Count the full resolutions (``realpath``) FileLock does from now on."""
+    from dol import atomic
+
+    calls = []
+    real = atomic._physical_path
+    monkeypatch.setattr(
+        atomic, "_physical_path", lambda p: calls.append(p) or real(p)
+    )
+    return calls
+
+
+def test_filelock_does_not_resolve_again_while_the_file_is_unchanged(
+    tmp_path, monkeypatch
+):
+    # #214: realpath costs a syscall per path component, on every entry
+    from dol import FileLock
+
+    target = tmp_path / "data.json"
+    target.write_bytes(b"{}")
+    lock = FileLock(target)
+    calls = _count_resolutions(monkeypatch)
+    for _ in range(3):
+        with lock:
+            target.write_bytes(b"[]")  # writes change mtime/ctime, not the file
+    assert calls == []
+    atomic_write(target, b"{}")  # a replaced file is another file: resolved again
+    calls.clear()  # atomic_write resolves too
+    with lock:
+        pass
+    assert len(calls) == 1
+    lock.close()
+
+
+def test_filelock_resolves_on_every_entry_while_the_file_is_missing(
+    tmp_path, monkeypatch
+):
+    from dol import FileLock
+
+    lock = FileLock(tmp_path / "data.json")
+    calls = _count_resolutions(monkeypatch)
+    for _ in range(2):
+        with lock:
+            pass
+    assert len(calls) == 2
+    lock.close()
+
+
+@posix_only
+def test_filelock_follows_a_retargeted_folder_link_of_an_existing_file(tmp_path):
+    from dol import FileLock
+
+    for day in ("day1", "day2"):
+        (tmp_path / day).mkdir()
+        (tmp_path / day / "log.jsonl").write_bytes(b"")
+    current = tmp_path / "current"
+    current.symlink_to("day1")
+    lock = FileLock(current / "log.jsonl")
+    with lock:
+        assert os.path.dirname(lock.path) == os.path.realpath(tmp_path / "day1")
+    current.unlink()
+    current.symlink_to("day2")
+    with lock:
+        assert os.path.dirname(lock.path) == os.path.realpath(tmp_path / "day2")
+    lock.close()
+
+
+@posix_only
+def test_filelock_follows_a_link_recreated_to_the_same_target_elsewhere(tmp_path):
+    # the file a link names is unchanged, but the link now goes through another
+    # folder link: the lock path (beside the real file) stays right either way
+    from dol import FileLock
+
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "f").write_bytes(b"")
+    (tmp_path / "b").symlink_to("a")
+    link = tmp_path / "link"
+    link.symlink_to("a/f")
+    lock = FileLock(link)
+    with lock:
+        first = lock.path
+    link.unlink()
+    link.symlink_to("b/f")
+    with lock:
+        assert lock.path == first == os.path.realpath(tmp_path / "a" / "f") + ".lock"
+    lock.close()
+
+
 def test_filelock_rejects_a_path_without_a_file_name(tmp_path):
     from dol import FileLock
 
