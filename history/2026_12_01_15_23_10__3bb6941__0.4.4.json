@@ -1,0 +1,47 @@
+{
+  "collection_duration_seconds": 5.945521593093872,
+  "commit_message": "FileLock: re-resolve the lock path only when the target file changed (#214) (#225)\n\n* FileLock: re-resolve the lock path only when the target file changed (#214)\n\nFileLock resolved its target with realpath (one lstat per path component) on\nevery entry. It now remembers the identity of the file the path named when it\nresolved (one lstat, plus a stat through a symlink) and resolves again only when\nthat identity changed or cannot be told (missing file, no inode numbers).\nA retargeted link, a replaced file and another working directory are still\nfollowed. Measured on a 13-component path: entry 50.7 -> 8.4 us,\nLockedAppender.append 68 -> 18 us.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* FileLock: validate the cached lock path by its folder, not the file (#214 review)\n\nThe first version checked the target file's identity, which a file moved to\nanother folder keeps (as does a file recreated on a reused inode): the cached\nlock path went stale and two FileLocks on one file could both hold. The cache\nis now valid only while the target is not itself a symlink and its folder is\nthe lock file's folder (same device and inode), which matches a fresh\nresolution exactly. Tests for the moved-file and mv+chdir cases; entry\n50 -> 14 us, append 68 -> 25 us.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* FileLock: say what the cached lock path check guarantees (#214 review round 2)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+  "commit_sha": "3bb6941628f847a2b96e6e7debc02d77e579dc08",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 13241,
+      "comment_lines_ratio": 0.05439077891243089,
+      "docs_lines": 28275,
+      "empty_lines": 30121,
+      "empty_lines_ratio": 0.12372967688402166,
+      "files_analyzed": 570,
+      "function_lines": 102136,
+      "function_lines_ratio": 0.4195496257835542,
+      "mean_lines_per_function": 16.425860405275007,
+      "num_classes": 1547,
+      "num_functions": 6218,
+      "pypi_version": "0.4.4",
+      "total_lines": 243442
+    },
+    "wily": {
+      "cyclomatic_avg": 0.0,
+      "error": "wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...\nTry 'wily report --help' for help.\n\nError: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.\n",
+      "files_analyzed": 0,
+      "maintainability_index": 0.0,
+      "total_loc": 0
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-01T15:20:43Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/dol/actions/runs/46677664854",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-01T15:23:09.280965Z",
+  "workflow_status": {}
+}
