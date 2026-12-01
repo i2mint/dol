@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 5.098895788192749,
+  "collection_duration_seconds": 6.473498582839966,
   "commit_message": "Files(rootdir, atomic=True): atomic writes and the defaults that go with them (#213) (#226)\n\n* Files(rootdir, atomic=True): atomic writes and the defaults that go with them (#213)\n\nThe atomic=True facade of #210 item 2: each value goes through atomic_write\n(hidden temp file beside the target, then os.replace), so a reader never sees a\npartial value and a write killed half way leaves the old one whole. It also\ndefaults read_retry=DFLT_RETRY and strict_key_errors=True (explicit values win);\nwrite_func and write_open_kwargs conflict with it (ValueError). Temp files are\nnever keys, now also with include_hidden=True. Folders stay with\nmk_dirs_if_missing (composition tested). Default atomic=False: unchanged.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* Files(atomic=True): Windows-portable tests, repr keeps atomic=True, docstring says what is covered (#213 review)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
   "commit_sha": "39c9a70f74c56ff35a4d33a418e6cab3b8f098fa",
   "metrics": {
@@ -11,19 +11,19 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 13241,
-      "comment_lines_ratio": 0.0543769301530981,
-      "docs_lines": 28297,
-      "empty_lines": 30125,
-      "empty_lines_ratio": 0.12371460017083909,
-      "files_analyzed": 570,
-      "function_lines": 102196,
-      "function_lines_ratio": 0.41968920428411854,
-      "mean_lines_per_function": 16.430225080385853,
-      "num_classes": 1547,
-      "num_functions": 6220,
+      "comment_lines": 12860,
+      "comment_lines_ratio": 0.05419506007391768,
+      "docs_lines": 27402,
+      "empty_lines": 29088,
+      "empty_lines_ratio": 0.12258366309720975,
+      "files_analyzed": 559,
+      "function_lines": 97874,
+      "function_lines_ratio": 0.4124640209700326,
+      "mean_lines_per_function": 16.538357553227442,
+      "num_classes": 1486,
+      "num_functions": 5918,
       "pypi_version": "0.4.5",
-      "total_lines": 243504
+      "total_lines": 237291
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-01T15:28:26.800783Z",
+  "timestamp": "2026-12-01T15:28:35.143934Z",
   "workflow_status": {}
 }
