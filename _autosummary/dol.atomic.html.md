@@ -38,14 +38,15 @@ appends under that lock and follows the file when an atomic replace swaps it.
 
 ### Functions
 
-| [`atomic_delete`](#dol.atomic.atomic_delete)(path, \*[, retry])                  | Remove the file `path`: `retry(os.unlink, path)`, the delete counterpart of [`atomic_write()`](#dol.atomic.atomic_write).                                                                                                                                                                                                                        |
-|----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`atomic_write`](#dol.atomic.atomic_write)(path, data, \*[, fsync, perms, ...]) | Write `data` to `path` atomically (temp file in the same folder, then `os.replace`).                                                                                                                                                                                                                                                                                |
-| [`file_lock`](#dol.atomic.file_lock)(path, \*[, sidecar, poll_interval])     | Hold an exclusive advisory lock on `path`'s sidecar (see [`FileLock`](#dol.atomic.FileLock)); yields whether it is held.                                                                                                                                                                                                                     |
-| [`interrupted_writes`](#dol.atomic.interrupted_writes)(folder, \*[, pattern, ...])    | The temp files writes killed mid-way left in `folder`: sorted absolute paths (`str`; `..` is not collapsed, so each names the file found) of the regular files (never a symlink or folder) whose name fully matches `pattern` (default: [`atomic_write()`](#dol.atomic.atomic_write)'s temps; pass another writer's, e.g. `r"\.blob-.+\.part"`). |
-| [`temp_name`](#dol.atomic.temp_name)(name)                                   | The name [`atomic_write()`](#dol.atomic.atomic_write) stages a write to `name` under: a hidden sibling `.<name, clipped to 100 bytes>.<8 random hex>.tmp`, always matched by [`TEMP_NAME_PATTERN`](#dol.atomic.TEMP_NAME_PATTERN).                                                                                                 |
-| [`update_json`](#dol.atomic.update_json)(path, change, \*[, default, ...])     | Apply `change` to the JSON document at `path` under its lock; return what `change` returned.                                                                                                                                                                                                                                                                        |
-| [`write_content_addressed`](#dol.atomic.write_content_addressed)(folder, data, \*[, ...])  | Write `data` into `folder` under a name computed from its content; return that name (the file is `os.path.join(folder, name)`).                                                                                                                                                                                                                                     |
+| [`atomic_delete`](#dol.atomic.atomic_delete)(path, \*[, retry])                   | Remove the file `path`: `retry(os.unlink, path)`, the delete counterpart of [`atomic_write()`](#dol.atomic.atomic_write).                                                                                                                                                                                                                        |
+|-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`atomic_write`](#dol.atomic.atomic_write)(path, data, \*[, fsync, perms, ...])  | Write `data` to `path` atomically (temp file in the same folder, then `os.replace`).                                                                                                                                                                                                                                                                                |
+| [`file_lock`](#dol.atomic.file_lock)(path, \*[, sidecar, poll_interval])      | Hold an exclusive advisory lock on `path`'s sidecar (see [`FileLock`](#dol.atomic.FileLock)); yields whether it is held.                                                                                                                                                                                                                     |
+| [`interrupted_writes`](#dol.atomic.interrupted_writes)(folder, \*[, pattern, ...])     | The temp files writes killed mid-way left in `folder`: sorted absolute paths (`str`; `..` is not collapsed, so each names the file found) of the regular files (never a symlink or folder) whose name fully matches `pattern` (default: [`atomic_write()`](#dol.atomic.atomic_write)'s temps; pass another writer's, e.g. `r"\.blob-.+\.part"`). |
+| [`locked_update`](#dol.atomic.locked_update)(store, key, change, \*, lock[, ...]) | Apply `change` to `store[key]` while holding `lock`; return what `change` returned.                                                                                                                                                                                                                                                                                 |
+| [`temp_name`](#dol.atomic.temp_name)(name)                                    | The name [`atomic_write()`](#dol.atomic.atomic_write) stages a write to `name` under: a hidden sibling `.<name, clipped to 100 bytes>.<8 random hex>.tmp`, always matched by [`TEMP_NAME_PATTERN`](#dol.atomic.TEMP_NAME_PATTERN).                                                                                                 |
+| [`update_json`](#dol.atomic.update_json)(path, change, \*[, default, ...])      | Apply `change` to the JSON document at `path` under its lock; return what `change` returned.                                                                                                                                                                                                                                                                        |
+| [`write_content_addressed`](#dol.atomic.write_content_addressed)(folder, data, \*[, ...])   | Write `data` into `folder` under a name computed from its content; return that name (the file is `os.path.join(folder, name)`).                                                                                                                                                                                                                                     |
 
 ### Classes
 
@@ -321,6 +322,67 @@ A missing `folder` holds none (`[]`); any other failure to list it raises
 ...         open(os.path.join(d, name), "wb").close()
 ...     [os.path.basename(p) for p in interrupted_writes(d)]
 ['.k.mp4.ab12cd34.tmp']
+```
+
+### dol.atomic.locked_update(store, key, change, \*, lock, default=<class 'dict'>, snapshot=<built-in function dumps>, warn_unlocked=True)
+
+Apply `change` to `store[key]` while holding `lock`; return what `change`
+returned. [`update_json()`](#dol.atomic.update_json) is the same step for one JSON file (#186).
+
+Holding `lock`: read `store[key]`, call `change(value)`, which mutates the
+value in place (and may raise, to write nothing), then write it back with
+`store[key] = value`, only if `snapshot` of it changed. So a no-op neither
+creates the key nor rewrites it. What `change` returns is handed back, never
+written. The value must be mutable (a dict, a list…): an immutable one
+(`str`, `bytes`, a number, a tuple) raises `TypeError`, as nothing done to
+it could be written. A store that hands back its own object (a `dict`, a
+cache) keeps what a failing `change` did to it before raising; a store that
+reads a fresh copy (files) keeps nothing.
+
+The read is strict: a `KeyError` starts from `default()` only when `key in
+store` is false too (a decoder’s `KeyError` on a stored value propagates); any
+other error propagates. So use a store whose `KeyError` means “missing” and
+nothing else: `Files(rootdir, atomic=True)` (atomic writes and
+`strict_key_errors=True`) rather than a plain `Files`, which reports a
+permission error as a `KeyError` too, and “default plus this change” would then
+overwrite what could not be read.
+
+* **Parameters:**
+  * **store** – A read-write mapping. For readers in other processes never to see a
+    half-written value, its writes must be atomic (`Files(..., atomic=True)`).
+  * **key** – The key updated.
+  * **lock** – The context manager every writer of `key` holds, e.g.
+    `file_lock(path_of_key)` across processes, or a `threading.Lock` within
+    one. Required: no lock fits every store, and a lock only this process sees
+    would lose updates silently. Whether it is held is the `held` of what it
+    yields, else its truth (`None` counts as held).
+  * **default** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Factory for the value when `key` is missing. `None` means
+    the key must exist: a missing key raises `KeyError` (and `change` is not
+    called).
+  * **snapshot** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)) – What is compared before and after `change` to decide whether
+    to write: deterministic, and different whenever the stored value would be.
+    Default `pickle.dumps` (`1` and `True` differ, unlike `==`); pass the
+    store’s own encoder (e.g. `json.dumps`) to compare what is written, and for
+    values pickle refuses (functions, open files). A set or shared references
+    may pickle differently with no real change: one needless write, no loss.
+  * **warn_unlocked** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Warn when the lock is not held (read-only folder,
+    filesystem without locks), so the loss of the guarantee is not silent.
+
+```pycon
+>>> import threading
+>>> store, lock = {}, threading.Lock()
+>>> locked_update(store, "clips", lambda m: m.setdefault("a", []).append(1), lock=lock)
+>>> locked_update(store, "clips", lambda m: len(m["a"]), lock=lock)
+1
+>>> store
+{'clips': {'a': [1]}}
+>>> locked_update(store, "none", lambda m: None, lock=lock)  # a no-op writes nothing
+>>> "none" in store
+False
+>>> locked_update(store, "gone", lambda m: None, lock=lock, default=None)
+Traceback (most recent call last):
+...
+KeyError: "locked_update: the key must exist (default=None): 'gone'"
 ```
 
 ### dol.atomic.temp_name(name)

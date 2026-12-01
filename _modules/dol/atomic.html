@@ -303,6 +303,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">stat</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
@@ -1349,8 +1350,7 @@
         <span class="n">lock</span> <span class="o">=</span> <span class="n">FileLock</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">with</span> <span class="n">lock</span> <span class="k">as</span> <span class="n">entered</span><span class="p">:</span>
-            <span class="n">held</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">entered</span><span class="p">,</span> <span class="s2">"held"</span><span class="p">,</span> <span class="n">entered</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">entered</span><span class="p">))</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">held</span> <span class="ow">and</span> <span class="n">warn_unlocked</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_held</span><span class="p">(</span><span class="n">entered</span><span class="p">)</span> <span class="ow">and</span> <span class="n">warn_unlocked</span><span class="p">:</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"update_json: could not lock </span><span class="si">{</span><span class="n">path</span><span class="si">!r}</span><span class="s2">; "</span>
                     <span class="s2">"concurrent updates may be lost"</span><span class="p">,</span>
@@ -1396,6 +1396,118 @@
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> document (</span><span class="si">{</span><span class="n">path</span><span class="si">!r}</span><span class="s2">)"</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">obj</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_held</span><span class="p">(</span><span class="n">entered</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether a lock is held, from what its ``with`` yielded: its ``held`` (a</span>
+<span class="sd">    :class:`FileLock`), else its truth (:func:`file_lock`'s bool); ``None`` (e.g.</span>
+<span class="sd">    ``nullcontext()``, a ``threading.Lock``) counts as held."""</span>
+    <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">entered</span><span class="p">,</span> <span class="s2">"held"</span><span class="p">,</span> <span class="n">entered</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">entered</span><span class="p">))</span>
+
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># locked_update: update_json's locked read-modify-write, for any read-write store</span>
+
+<span class="c1">#: Values ``change`` cannot mutate in place, so :func:`locked_update` refuses them.</span>
+<span class="n">_IMMUTABLE</span> <span class="o">=</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">complex</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="kc">None</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="locked_update">
+<a class="viewcode-back" href="../../_autosummary/dol.atomic.html#dol.atomic.locked_update">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">locked_update</span><span class="p">(</span>
+    <span class="n">store</span><span class="p">,</span>
+    <span class="n">key</span><span class="p">,</span>
+    <span class="n">change</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">lock</span><span class="p">,</span>
+    <span class="n">default</span><span class="p">:</span> <span class="s2">"Callable | None"</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">,</span>
+    <span class="n">snapshot</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">dumps</span><span class="p">,</span>
+    <span class="n">warn_unlocked</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Apply ``change`` to ``store[key]`` while holding ``lock``; return what ``change``</span>
+<span class="sd">    returned. :func:`update_json` is the same step for one JSON file (#186).</span>
+
+<span class="sd">    Holding ``lock``: read ``store[key]``, call ``change(value)``, which mutates the</span>
+<span class="sd">    value in place (and may raise, to write nothing), then write it back with</span>
+<span class="sd">    ``store[key] = value``, only if ``snapshot`` of it changed. So a no-op neither</span>
+<span class="sd">    creates the key nor rewrites it. What ``change`` returns is handed back, never</span>
+<span class="sd">    written. The value must be mutable (a dict, a list...): an immutable one</span>
+<span class="sd">    (``str``, ``bytes``, a number, a tuple) raises ``TypeError``, as nothing done to</span>
+<span class="sd">    it could be written. A store that hands back its own object (a ``dict``, a</span>
+<span class="sd">    cache) keeps what a failing ``change`` did to it before raising; a store that</span>
+<span class="sd">    reads a fresh copy (files) keeps nothing.</span>
+
+<span class="sd">    The read is strict: a ``KeyError`` starts from ``default()`` only when ``key in</span>
+<span class="sd">    store`` is false too (a decoder's ``KeyError`` on a stored value propagates); any</span>
+<span class="sd">    other error propagates. So use a store whose ``KeyError`` means "missing" and</span>
+<span class="sd">    nothing else: ``Files(rootdir, atomic=True)`` (atomic writes and</span>
+<span class="sd">    ``strict_key_errors=True``) rather than a plain ``Files``, which reports a</span>
+<span class="sd">    permission error as a ``KeyError`` too, and "default plus this change" would then</span>
+<span class="sd">    overwrite what could not be read.</span>
+
+<span class="sd">    :param store: A read-write mapping. For readers in other processes never to see a</span>
+<span class="sd">        half-written value, its writes must be atomic (``Files(..., atomic=True)``).</span>
+<span class="sd">    :param key: The key updated.</span>
+<span class="sd">    :param lock: The context manager every writer of ``key`` holds, e.g.</span>
+<span class="sd">        ``file_lock(path_of_key)`` across processes, or a ``threading.Lock`` within</span>
+<span class="sd">        one. Required: no lock fits every store, and a lock only this process sees</span>
+<span class="sd">        would lose updates silently. Whether it is held is the ``held`` of what it</span>
+<span class="sd">        yields, else its truth (``None`` counts as held).</span>
+<span class="sd">    :param default: Factory for the value when ``key`` is missing. ``None`` means</span>
+<span class="sd">        the key must exist: a missing key raises ``KeyError`` (and ``change`` is not</span>
+<span class="sd">        called).</span>
+<span class="sd">    :param snapshot: What is compared before and after ``change`` to decide whether</span>
+<span class="sd">        to write: deterministic, and different whenever the stored value would be.</span>
+<span class="sd">        Default ``pickle.dumps`` (``1`` and ``True`` differ, unlike ``==``); pass the</span>
+<span class="sd">        store's own encoder (e.g. ``json.dumps``) to compare what is written, and for</span>
+<span class="sd">        values pickle refuses (functions, open files). A set or shared references</span>
+<span class="sd">        may pickle differently with no real change: one needless write, no loss.</span>
+<span class="sd">    :param warn_unlocked: Warn when the lock is not held (read-only folder,</span>
+<span class="sd">        filesystem without locks), so the loss of the guarantee is not silent.</span>
+
+<span class="sd">    &gt;&gt;&gt; import threading</span>
+<span class="sd">    &gt;&gt;&gt; store, lock = {}, threading.Lock()</span>
+<span class="sd">    &gt;&gt;&gt; locked_update(store, "clips", lambda m: m.setdefault("a", []).append(1), lock=lock)</span>
+<span class="sd">    &gt;&gt;&gt; locked_update(store, "clips", lambda m: len(m["a"]), lock=lock)</span>
+<span class="sd">    1</span>
+<span class="sd">    &gt;&gt;&gt; store</span>
+<span class="sd">    {'clips': {'a': [1]}}</span>
+<span class="sd">    &gt;&gt;&gt; locked_update(store, "none", lambda m: None, lock=lock)  # a no-op writes nothing</span>
+<span class="sd">    &gt;&gt;&gt; "none" in store</span>
+<span class="sd">    False</span>
+<span class="sd">    &gt;&gt;&gt; locked_update(store, "gone", lambda m: None, lock=lock, default=None)</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">    ...</span>
+<span class="sd">    KeyError: "locked_update: the key must exist (default=None): 'gone'"</span>
+<span class="sd">    """</span>
+    <span class="k">with</span> <span class="n">lock</span> <span class="k">as</span> <span class="n">entered</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_held</span><span class="p">(</span><span class="n">entered</span><span class="p">)</span> <span class="ow">and</span> <span class="n">warn_unlocked</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"locked_update: could not hold the lock of </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">; "</span>
+                <span class="s2">"concurrent updates may be lost"</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>  <span class="c1"># the caller of locked_update</span>
+            <span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">store</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">store</span><span class="p">:</span>
+                <span class="k">raise</span>  <span class="c1"># stored, but could not be read: never overwrite it</span>
+            <span class="k">if</span> <span class="n">default</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"locked_update: the key must exist (default=None): </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">default</span><span class="p">()</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">_IMMUTABLE</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"locked_update changes the value in place, so it cannot update a "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">)"</span>
+            <span class="p">)</span>
+        <span class="n">before</span> <span class="o">=</span> <span class="n">snapshot</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">change</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">snapshot</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">!=</span> <span class="n">before</span><span class="p">:</span>
+            <span class="n">store</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">return</span> <span class="n">result</span></div>
+
 </pre></div>
         </article>
       </div>
@@ -1424,7 +1536,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=5554cfbb"></script>
+</div><script src="../../_static/documentation_options.js?v=fc14bbdd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

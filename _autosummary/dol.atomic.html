@@ -336,13 +336,16 @@ appends under that lock and follows the file when an atomic replace swaps it.</p
 <tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.interrupted_writes" title="dol.atomic.interrupted_writes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">interrupted_writes</span></code></a>(folder, *[, pattern, ...])</p></td>
 <td><p>The temp files writes killed mid-way left in <code class="docutils literal notranslate"><span class="pre">folder</span></code>: sorted absolute paths (<code class="docutils literal notranslate"><span class="pre">str</span></code>; <code class="docutils literal notranslate"><span class="pre">..</span></code> is not collapsed, so each names the file found) of the regular files (never a symlink or folder) whose name fully matches <code class="docutils literal notranslate"><span class="pre">pattern</span></code> (default: <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a>'s temps; pass another writer's, e.g. <code class="docutils literal notranslate"><span class="pre">r&quot;\.blob-.+\.part&quot;</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.temp_name" title="dol.atomic.temp_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">temp_name</span></code></a>(name)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.locked_update" title="dol.atomic.locked_update"><code class="xref py py-obj docutils literal notranslate"><span class="pre">locked_update</span></code></a>(store, key, change, *, lock[, ...])</p></td>
+<td><p>Apply <code class="docutils literal notranslate"><span class="pre">change</span></code> to <code class="docutils literal notranslate"><span class="pre">store[key]</span></code> while holding <code class="docutils literal notranslate"><span class="pre">lock</span></code>; return what <code class="docutils literal notranslate"><span class="pre">change</span></code> returned.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.temp_name" title="dol.atomic.temp_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">temp_name</span></code></a>(name)</p></td>
 <td><p>The name <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a> stages a write to <code class="docutils literal notranslate"><span class="pre">name</span></code> under: a hidden sibling <code class="docutils literal notranslate"><span class="pre">.&lt;name,</span> <span class="pre">clipped</span> <span class="pre">to</span> <span class="pre">100</span> <span class="pre">bytes&gt;.&lt;8</span> <span class="pre">random</span> <span class="pre">hex&gt;.tmp</span></code>, always matched by <a class="reference internal" href="#dol.atomic.TEMP_NAME_PATTERN" title="dol.atomic.TEMP_NAME_PATTERN"><code class="xref py py-data docutils literal notranslate"><span class="pre">TEMP_NAME_PATTERN</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.update_json" title="dol.atomic.update_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_json</span></code></a>(path, change, *[, default, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.update_json" title="dol.atomic.update_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_json</span></code></a>(path, change, *[, default, ...])</p></td>
 <td><p>Apply <code class="docutils literal notranslate"><span class="pre">change</span></code> to the JSON document at <code class="docutils literal notranslate"><span class="pre">path</span></code> under its lock; return what <code class="docutils literal notranslate"><span class="pre">change</span></code> returned.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.write_content_addressed" title="dol.atomic.write_content_addressed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_content_addressed</span></code></a>(folder, data, *[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.write_content_addressed" title="dol.atomic.write_content_addressed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_content_addressed</span></code></a>(folder, data, *[, ...])</p></td>
 <td><p>Write <code class="docutils literal notranslate"><span class="pre">data</span></code> into <code class="docutils literal notranslate"><span class="pre">folder</span></code> under a name computed from its content; return that name (the file is <code class="docutils literal notranslate"><span class="pre">os.path.join(folder,</span> <span class="pre">name)</span></code>).</p></td>
 </tr>
 </tbody>
@@ -671,6 +674,70 @@ subfolders that cannot be read, or vanish, are skipped).</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="dol.atomic.locked_update">
+<span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">locked_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">change</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lock</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'dict'&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">snapshot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;built-in</span> <span class="pre">function</span> <span class="pre">dumps&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warn_unlocked</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#locked_update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.locked_update" title="Link to this definition">¶</a></dt>
+<dd><p>Apply <code class="docutils literal notranslate"><span class="pre">change</span></code> to <code class="docutils literal notranslate"><span class="pre">store[key]</span></code> while holding <code class="docutils literal notranslate"><span class="pre">lock</span></code>; return what <code class="docutils literal notranslate"><span class="pre">change</span></code>
+returned. <a class="reference internal" href="#dol.atomic.update_json" title="dol.atomic.update_json"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_json()</span></code></a> is the same step for one JSON file (#186).</p>
+<p>Holding <code class="docutils literal notranslate"><span class="pre">lock</span></code>: read <code class="docutils literal notranslate"><span class="pre">store[key]</span></code>, call <code class="docutils literal notranslate"><span class="pre">change(value)</span></code>, which mutates the
+value in place (and may raise, to write nothing), then write it back with
+<code class="docutils literal notranslate"><span class="pre">store[key]</span> <span class="pre">=</span> <span class="pre">value</span></code>, only if <code class="docutils literal notranslate"><span class="pre">snapshot</span></code> of it changed. So a no-op neither
+creates the key nor rewrites it. What <code class="docutils literal notranslate"><span class="pre">change</span></code> returns is handed back, never
+written. The value must be mutable (a dict, a list…): an immutable one
+(<code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, a number, a tuple) raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>, as nothing done to
+it could be written. A store that hands back its own object (a <code class="docutils literal notranslate"><span class="pre">dict</span></code>, a
+cache) keeps what a failing <code class="docutils literal notranslate"><span class="pre">change</span></code> did to it before raising; a store that
+reads a fresh copy (files) keeps nothing.</p>
+<p>The read is strict: a <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> starts from <code class="docutils literal notranslate"><span class="pre">default()</span></code> only when <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">in</span>
+<span class="pre">store</span></code> is false too (a decoder’s <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> on a stored value propagates); any
+other error propagates. So use a store whose <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> means “missing” and
+nothing else: <code class="docutils literal notranslate"><span class="pre">Files(rootdir,</span> <span class="pre">atomic=True)</span></code> (atomic writes and
+<code class="docutils literal notranslate"><span class="pre">strict_key_errors=True</span></code>) rather than a plain <code class="docutils literal notranslate"><span class="pre">Files</span></code>, which reports a
+permission error as a <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> too, and “default plus this change” would then
+overwrite what could not be read.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>store</strong> – A read-write mapping. For readers in other processes never to see a
+half-written value, its writes must be atomic (<code class="docutils literal notranslate"><span class="pre">Files(...,</span> <span class="pre">atomic=True)</span></code>).</p></li>
+<li><p><strong>key</strong> – The key updated.</p></li>
+<li><p><strong>lock</strong> – The context manager every writer of <code class="docutils literal notranslate"><span class="pre">key</span></code> holds, e.g.
+<code class="docutils literal notranslate"><span class="pre">file_lock(path_of_key)</span></code> across processes, or a <code class="docutils literal notranslate"><span class="pre">threading.Lock</span></code> within
+one. Required: no lock fits every store, and a lock only this process sees
+would lose updates silently. Whether it is held is the <code class="docutils literal notranslate"><span class="pre">held</span></code> of what it
+yields, else its truth (<code class="docutils literal notranslate"><span class="pre">None</span></code> counts as held).</p></li>
+<li><p><strong>default</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Factory for the value when <code class="docutils literal notranslate"><span class="pre">key</span></code> is missing. <code class="docutils literal notranslate"><span class="pre">None</span></code> means
+the key must exist: a missing key raises <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> (and <code class="docutils literal notranslate"><span class="pre">change</span></code> is not
+called).</p></li>
+<li><p><strong>snapshot</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a></span>) – What is compared before and after <code class="docutils literal notranslate"><span class="pre">change</span></code> to decide whether
+to write: deterministic, and different whenever the stored value would be.
+Default <code class="docutils literal notranslate"><span class="pre">pickle.dumps</span></code> (<code class="docutils literal notranslate"><span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">True</span></code> differ, unlike <code class="docutils literal notranslate"><span class="pre">==</span></code>); pass the
+store’s own encoder (e.g. <code class="docutils literal notranslate"><span class="pre">json.dumps</span></code>) to compare what is written, and for
+values pickle refuses (functions, open files). A set or shared references
+may pickle differently with no real change: one needless write, no loss.</p></li>
+<li><p><strong>warn_unlocked</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Warn when the lock is not held (read-only folder,
+filesystem without locks), so the loss of the guarantee is not silent.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">store</span><span class="p">,</span> <span class="n">lock</span> <span class="o">=</span> <span class="p">{},</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">locked_update</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="s2">"clips"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">lock</span><span class="o">=</span><span class="n">lock</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">locked_update</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="s2">"clips"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"a"</span><span class="p">]),</span> <span class="n">lock</span><span class="o">=</span><span class="n">lock</span><span class="p">)</span>
+<span class="go">1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">store</span>
+<span class="go">{'clips': {'a': [1]}}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">locked_update</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="n">lock</span><span class="o">=</span><span class="n">lock</span><span class="p">)</span>  <span class="c1"># a no-op writes nothing</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s2">"none"</span> <span class="ow">in</span> <span class="n">store</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">locked_update</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="s2">"gone"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="n">lock</span><span class="o">=</span><span class="n">lock</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">KeyError</span>: <span class="n">"locked_update: the key must exist (default=None): 'gone'"</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="dol.atomic.temp_name">
 <span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">temp_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#temp_name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.temp_name" title="Link to this definition">¶</a></dt>
 <dd><p>The name <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a> stages a write to <code class="docutils literal notranslate"><span class="pre">name</span></code> under: a hidden sibling
@@ -868,6 +935,7 @@ usual umask mode.</p></li>
 <li><a class="reference internal" href="#dol.atomic.atomic_write"><code class="docutils literal notranslate"><span class="pre">atomic_write()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.file_lock"><code class="docutils literal notranslate"><span class="pre">file_lock()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.interrupted_writes"><code class="docutils literal notranslate"><span class="pre">interrupted_writes()</span></code></a></li>
+<li><a class="reference internal" href="#dol.atomic.locked_update"><code class="docutils literal notranslate"><span class="pre">locked_update()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.temp_name"><code class="docutils literal notranslate"><span class="pre">temp_name()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.update_json"><code class="docutils literal notranslate"><span class="pre">update_json()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.write_content_addressed"><code class="docutils literal notranslate"><span class="pre">write_content_addressed()</span></code></a></li>
@@ -882,7 +950,7 @@ usual umask mode.</p></li>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5554cfbb"></script>
+</div><script src="../_static/documentation_options.js?v=fc14bbdd"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
