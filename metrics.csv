@@ -1,29 +1,29 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-01T15:15:12.994143Z
-commit_sha,d0708721857d22c88ab35848c9ffa3e4c19c0748
-commit_message,"FileLock: re-resolve the lock path only when the target file changed (#214)
+timestamp,2026-12-01T15:19:07.922667Z
+commit_sha,aafa2b06f11c31e96c40fd5794fde776f10e63c0
+commit_message,"FileLock: validate the cached lock path by its folder, not the file (#214 review)
 
-FileLock resolved its target with realpath (one lstat per path component) on
-every entry. It now remembers the identity of the file the path named when it
-resolved (one lstat, plus a stat through a symlink) and resolves again only when
-that identity changed or cannot be told (missing file, no inode numbers).
-A retargeted link, a replaced file and another working directory are still
-followed. Measured on a 13-component path: entry 50.7 -> 8.4 us,
-LockedAppender.append 68 -> 18 us.
+The first version checked the target file's identity, which a file moved to
+another folder keeps (as does a file recreated on a reused inode): the cached
+lock path went stale and two FileLocks on one file could both hold. The cache
+is now valid only while the target is not itself a symlink and its folder is
+the lock file's folder (same device and inode), which matches a fresh
+resolution exactly. Tests for the moved-file and mv+chdir cases; entry
+50 -> 14 us, append 68 -> 25 us.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 python_version,3.10
 metrics.umpyre_stats.num_functions,6218
 metrics.umpyre_stats.num_classes,1547
-metrics.umpyre_stats.total_lines,243443
-metrics.umpyre_stats.empty_lines,30122
+metrics.umpyre_stats.total_lines,243441
+metrics.umpyre_stats.empty_lines,30121
 metrics.umpyre_stats.comment_lines,13241
-metrics.umpyre_stats.docs_lines,28278
+metrics.umpyre_stats.docs_lines,28274
 metrics.umpyre_stats.function_lines,102135
-metrics.umpyre_stats.empty_lines_ratio,0.12373327637270326
-metrics.umpyre_stats.comment_lines_ratio,0.05439055548937534
-metrics.umpyre_stats.function_lines_ratio,0.41954379464597463
+metrics.umpyre_stats.empty_lines_ratio,0.12373018513726118
+metrics.umpyre_stats.comment_lines_ratio,0.05439100233732198
+metrics.umpyre_stats.function_lines_ratio,0.41954724142605393
 metrics.umpyre_stats.mean_lines_per_function,16.425699581859117
 metrics.umpyre_stats.files_analyzed,570
 metrics.umpyre_stats.pypi_version,0.4.4
@@ -46,4 +46,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,6.193927049636841
+collection_duration_seconds,5.759338855743408
