@@ -1,52 +1,20 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-01T15:23:09.280965Z
-commit_sha,3bb6941628f847a2b96e6e7debc02d77e579dc08
-commit_message,"FileLock: re-resolve the lock path only when the target file changed (#214) (#225)
-
-* FileLock: re-resolve the lock path only when the target file changed (#214)
-
-FileLock resolved its target with realpath (one lstat per path component) on
-every entry. It now remembers the identity of the file the path named when it
-resolved (one lstat, plus a stat through a symlink) and resolves again only when
-that identity changed or cannot be told (missing file, no inode numbers).
-A retargeted link, a replaced file and another working directory are still
-followed. Measured on a 13-component path: entry 50.7 -> 8.4 us,
-LockedAppender.append 68 -> 18 us.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
-* FileLock: validate the cached lock path by its folder, not the file (#214 review)
-
-The first version checked the target file's identity, which a file moved to
-another folder keeps (as does a file recreated on a reused inode): the cached
-lock path went stale and two FileLocks on one file could both hold. The cache
-is now valid only while the target is not itself a symlink and its folder is
-the lock file's folder (same device and inode), which matches a fresh
-resolution exactly. Tests for the moved-file and mv+chdir cases; entry
-50 -> 14 us, append 68 -> 25 us.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
-* FileLock: say what the cached lock path check guarantees (#214 review round 2)
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
----------
-
-Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>"
+timestamp,2026-12-01T15:23:42.829755Z
+commit_sha,aecd580789aace6d26e9794c8c798d91b10ec758
+commit_message,Merge 771853d95f5e6fa33c67c6588f498107f5b7f9c6 into 3bb6941628f847a2b96e6e7debc02d77e579dc08
 python_version,3.10
-metrics.umpyre_stats.num_functions,6218
+metrics.umpyre_stats.num_functions,6220
 metrics.umpyre_stats.num_classes,1547
-metrics.umpyre_stats.total_lines,243442
-metrics.umpyre_stats.empty_lines,30121
+metrics.umpyre_stats.total_lines,243504
+metrics.umpyre_stats.empty_lines,30125
 metrics.umpyre_stats.comment_lines,13241
-metrics.umpyre_stats.docs_lines,28275
-metrics.umpyre_stats.function_lines,102136
-metrics.umpyre_stats.empty_lines_ratio,0.12372967688402166
-metrics.umpyre_stats.comment_lines_ratio,0.05439077891243089
-metrics.umpyre_stats.function_lines_ratio,0.4195496257835542
-metrics.umpyre_stats.mean_lines_per_function,16.425860405275007
+metrics.umpyre_stats.docs_lines,28297
+metrics.umpyre_stats.function_lines,102196
+metrics.umpyre_stats.empty_lines_ratio,0.12371460017083909
+metrics.umpyre_stats.comment_lines_ratio,0.0543769301530981
+metrics.umpyre_stats.function_lines_ratio,0.41968920428411854
+metrics.umpyre_stats.mean_lines_per_function,16.430225080385853
 metrics.umpyre_stats.files_analyzed,570
 metrics.umpyre_stats.pypi_version,0.4.4
 metrics.workflow_status.last_run_status,success
@@ -68,4 +36,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,5.945521593093872
+collection_duration_seconds,4.9758734703063965
