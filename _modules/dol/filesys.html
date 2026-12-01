@@ -307,6 +307,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">dol.trans</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrap_kvs</span><span class="p">,</span> <span class="n">store_decorator</span><span class="p">,</span> <span class="n">filt_iter</span><span class="p">,</span> <span class="n">_wrap_store</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dol.naming</span><span class="w"> </span><span class="kn">import</span> <span class="n">mk_pattern_from_template_and_format_dict</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dol.paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">mk_relative_path_store</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dol.atomic</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_RETRY</span><span class="p">,</span> <span class="n">TEMP_NAME_PATTERN</span><span class="p">,</span> <span class="n">atomic_write</span>
 
 <span class="n">file_sep</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">sep</span>
 <span class="n">inf</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"infinity"</span><span class="p">)</span>
@@ -1226,13 +1227,40 @@
     <span class="c1"># _make_dirs_if_missing = False</span>
     <span class="n">_write</span><span class="p">:</span> <span class="s2">"Callable | None"</span> <span class="o">=</span> <span class="kc">None</span>
 
+    <span class="n">_atomic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">delete_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">write_open_kwargs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">write_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">args</span><span class="p">,</span>
+        <span class="n">delete_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">write_open_kwargs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">write_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">atomic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Initialize FileBytesPersister.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            *args: Passed to parent classes</span>
+<span class="sd">            atomic: ``True`` for a store safe to read while another process writes</span>
+<span class="sd">                it (i2mint/dol#213, #210): each value is written to a hidden</span>
+<span class="sd">                temporary file beside its target, then renamed over it</span>
+<span class="sd">                (:func:`dol.atomic.atomic_write`), so a reader sees the old value or</span>
+<span class="sd">                the new, never a partial one, and a write killed half way leaves the</span>
+<span class="sd">                old value whole. It also sets the defaults that go with it:</span>
+<span class="sd">                ``read_retry=DFLT_RETRY`` (Windows refuses the rename while a reader</span>
+<span class="sd">                has the file open; the read retries the same way) and</span>
+<span class="sd">                ``strict_key_errors=True`` (a full disk is an ``OSError``, not a</span>
+<span class="sd">                missing key); either can still be passed explicitly.</span>
+<span class="sd">                ``atomic_write``'s temporary files are never listed (they are</span>
+<span class="sd">                hidden; with ``include_hidden=True`` they are skipped too). Folders</span>
+<span class="sd">                are not made: wrap with :func:`mk_dirs_if_missing` for that.</span>
+<span class="sd">                Deletes are not retried (pass ``delete_func=atomic_delete`` for</span>
+<span class="sd">                that on Windows). For other write options (``fsync=True``,</span>
+<span class="sd">                ``perms=``) pass ``write_func=functools.partial(atomic_write, ...)``</span>
+<span class="sd">                instead: neither it nor ``write_open_kwargs`` combines with</span>
+<span class="sd">                ``atomic=True``, so a text store writes UTF-8, its default.</span>
+<span class="sd">                Default ``False``: values are written in place, as before.</span>
 <span class="sd">            write_open_kwargs: Optional mapping of keyword arguments for the builtin</span>
 <span class="sd">                ``open`` used to write each value file, merged over the class</span>
 <span class="sd">                defaults (``_write_open_kwargs``). Use it for e.g. ``opener=`` (to</span>
@@ -1266,7 +1294,28 @@
 
 <span class="sd">            **kwargs: Passed to parent classes</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">atomic</span><span class="p">:</span>
+            <span class="n">conflicting</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">name</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[</span>
+                    <span class="p">(</span><span class="s2">"write_func"</span><span class="p">,</span> <span class="n">write_func</span><span class="p">),</span>
+                    <span class="p">(</span><span class="s2">"write_open_kwargs"</span><span class="p">,</span> <span class="n">write_open_kwargs</span><span class="p">),</span>
+                <span class="p">]</span>
+                <span class="k">if</span> <span class="n">value</span>
+            <span class="p">]</span>
+            <span class="k">if</span> <span class="n">conflicting</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"atomic=True writes with atomic_write: drop </span><span class="si">{</span><span class="n">conflicting</span><span class="si">}</span><span class="s2">, or "</span>
+                    <span class="s2">"pass write_func=functools.partial(atomic_write, ...) without "</span>
+                    <span class="s2">"atomic=True"</span>
+                <span class="p">)</span>
+            <span class="n">write_func</span> <span class="o">=</span> <span class="n">atomic_write</span>
+            <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"read_retry"</span><span class="p">,</span> <span class="n">DFLT_RETRY</span><span class="p">)</span>
+            <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"strict_key_errors"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_atomic</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">atomic</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_init_kwargs"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_init_kwargs</span><span class="p">[</span><span class="s2">"atomic"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># so the repr rebuilds an atomic store</span>
         <span class="k">if</span> <span class="n">delete_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_delete_func</span> <span class="o">=</span> <span class="n">delete_func</span>
         <span class="k">if</span> <span class="n">write_open_kwargs</span><span class="p">:</span>
@@ -1278,6 +1327,19 @@
                     <span class="s2">"write_func itself (e.g. functools.partial(atomic_write, perms=...))"</span>
                 <span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_write</span> <span class="o">=</span> <span class="n">write_func</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_walked_key_filter</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The walk's key filter, which also drops :func:`~dol.atomic.atomic_write`'s</span>
+<span class="sd">        temporary files when the store writes atomically and lists hidden files</span>
+<span class="sd">        (otherwise they are hidden, so never walked)."""</span>
+        <span class="n">keep</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_walked_key_filter</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_atomic</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">include_hidden</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">keep</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">keep_non_temp</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">keep</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">TEMP_NAME_PATTERN</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">keep_non_temp</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_value_before_open</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Raise if ``v`` can't be written, *before* the file is opened (and so</span>
@@ -1911,7 +1973,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=75e55550"></script>
+</div><script src="../../_static/documentation_options.js?v=5554cfbb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

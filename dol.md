@@ -1,4 +1,4 @@
-> built 2026-12-01 15:24 UTC from 2bb8ac3 (master) · dol 0.4.5. Details: build_info.json
+> built 2026-12-01 15:29 UTC from b7f136d (master) · dol 0.4.6. Details: build_info.json
 
 # index.html.md
 
@@ -3864,7 +3864,7 @@ Bases: [`DirCollection`](_autosummary/dol.filesys.html.md#dol.filesys.DirCollect
 
 Reader mapping each sub-directory of `rootdir` to a `DirReader` of it.
 
-### *class* dol.filesys.FileBytesPersister(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.FileBytesPersister(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`LocalFileDeleteMixin`](_autosummary/dol.filesys.html.md#dol.filesys.LocalFileDeleteMixin), [`FileBytesReader`](_autosummary/dol.filesys.html.md#dol.filesys.FileBytesReader), [`KvPersister`](_autosummary/dol.base.html.md#dol.base.KvPersister)
 
@@ -3893,7 +3893,7 @@ Bases: [`FileCollection`](_autosummary/dol.filesys.html.md#dol.filesys.FileColle
 
 Reader mapping file paths to their `os.stat` result.
 
-### *class* dol.filesys.FileStringPersister(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.FileStringPersister(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`FileBytesPersister`](_autosummary/dol.filesys.html.md#dol.filesys.FileBytesPersister)
 
@@ -3956,7 +3956,7 @@ For methods that build a value from `k` without a full `validate_key`.
 
 Return a copy of self with relative paths
 
-### *class* dol.filesys.Files(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.Files(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`PrefixRelativizationMixin`](_autosummary/dol.paths.html.md#dol.paths.PrefixRelativizationMixin), [`Store`](_autosummary/dol.base.html.md#dol.base.Store)
 
@@ -3984,7 +3984,7 @@ FileBytesReader with relative paths
 
 `validate_key` on the inner key – see `mk_relative_path_store`.
 
-### *class* dol.filesys.JsonFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.JsonFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`Store`](_autosummary/dol.base.html.md#dol.base.Store)
 
@@ -3998,7 +3998,7 @@ A store of json files
 
 `validate_key` on the inner key – see `mk_relative_path_store`.
 
-### *class* dol.filesys.Jsons(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.Jsons(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`Store`](_autosummary/dol.base.html.md#dol.base.Store)
 
@@ -4045,7 +4045,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 Will make a local file store automatically create the directories needed to create a file.
 Should be placed before the concrete perisister in the mro but in such a manner so that it receives full paths.
 
-### *class* dol.filesys.PickleFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.PickleFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`Store`](_autosummary/dol.base.html.md#dol.base.Store)
 
@@ -4099,7 +4099,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A `__repr__` showing the `_init_kwargs` the instance was created with.
 
-### *class* dol.filesys.TextFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.TextFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`PrefixRelativizationMixin`](_autosummary/dol.paths.html.md#dol.paths.PrefixRelativizationMixin), [`Store`](_autosummary/dol.base.html.md#dol.base.Store)
 
@@ -18177,7 +18177,7 @@ See `zip_compress` for usage examples.
 
 # About this build
 
-This documentation was built on **2026-12-01 15:24 UTC** from commit <a href="https://github.com/i2mint/dol/commit/2bb8ac3579146188b0b105af3ab46126f650c032"><code>2bb8ac3</code></a> on branch <code>master</code>, for **dol 0.4.5** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-01 15:29 UTC** from commit <a href="https://github.com/i2mint/dol/commit/b7f136df95f896d92ba0de8acb469b315e91af3f"><code>b7f136d</code></a> on branch <code>master</code>, for **dol 0.4.6** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -18186,9 +18186,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                   |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/dol/commit/2bb8ac3579146188b0b105af3ab46126f650c032"><code>2bb8ac3579146188b0b105af3ab46126f650c032</code></a> |
+| Commit              | <a href="https://github.com/i2mint/dol/commit/b7f136df95f896d92ba0de8acb469b315e91af3f"><code>b7f136df95f896d92ba0de8acb469b315e91af3f</code></a> |
 | Branch              | <code>master</code>                                                                                                                               |
-| Tags at this commit | <code>0.4.5</code>                                                                                                                                |
+| Tags at this commit | <code>0.4.6</code>                                                                                                                                |
 | Working tree        | clean                                                                                                                                             |
 | Remote              | <code>https://github.com/i2mint/dol</code>                                                                                                        |
 
@@ -18197,9 +18197,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/dol</code>                                                                    |
-| Run          | <a href="https://github.com/i2mint/dol/actions/runs/46678162736">46678162736</a>           |
+| Run          | <a href="https://github.com/i2mint/dol/actions/runs/46679234808">46679234808</a>           |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>3bb6941628f847a2b96e6e7debc02d77e579dc08</code> (in the history of the built commit) |
+| Event commit | <code>39c9a70f74c56ff35a4d33a418e6cab3b8f098fa</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -18224,13 +18224,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/dol/0.4.5/">0.4.5</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/dol/0.4.6/">0.4.6</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 2bb8ac3579146188b0b105af3ab46126f650c032
+git checkout b7f136df95f896d92ba0de8acb469b315e91af3f
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

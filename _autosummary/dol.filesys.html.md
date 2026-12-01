@@ -97,7 +97,7 @@ Bases: [`DirCollection`](#dol.filesys.DirCollection), [`KvReader`](dol.base.html
 
 Reader mapping each sub-directory of `rootdir` to a `DirReader` of it.
 
-### *class* dol.filesys.FileBytesPersister(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.FileBytesPersister(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`LocalFileDeleteMixin`](#dol.filesys.LocalFileDeleteMixin), [`FileBytesReader`](#dol.filesys.FileBytesReader), [`KvPersister`](dol.base.html.md#dol.base.KvPersister)
 
@@ -126,7 +126,7 @@ Bases: [`FileCollection`](#dol.filesys.FileCollection), [`KvReader`](dol.base.ht
 
 Reader mapping file paths to their `os.stat` result.
 
-### *class* dol.filesys.FileStringPersister(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.FileStringPersister(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`FileBytesPersister`](#dol.filesys.FileBytesPersister)
 
@@ -189,7 +189,7 @@ For methods that build a value from `k` without a full `validate_key`.
 
 Return a copy of self with relative paths
 
-### *class* dol.filesys.Files(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.Files(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`PrefixRelativizationMixin`](dol.paths.html.md#dol.paths.PrefixRelativizationMixin), [`Store`](dol.base.html.md#dol.base.Store)
 
@@ -217,7 +217,7 @@ FileBytesReader with relative paths
 
 `validate_key` on the inner key – see `mk_relative_path_store`.
 
-### *class* dol.filesys.JsonFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.JsonFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`Store`](dol.base.html.md#dol.base.Store)
 
@@ -231,7 +231,7 @@ A store of json files
 
 `validate_key` on the inner key – see `mk_relative_path_store`.
 
-### *class* dol.filesys.Jsons(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.Jsons(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`Store`](dol.base.html.md#dol.base.Store)
 
@@ -278,7 +278,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 Will make a local file store automatically create the directories needed to create a file.
 Should be placed before the concrete perisister in the mro but in such a manner so that it receives full paths.
 
-### *class* dol.filesys.PickleFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.PickleFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`Store`](dol.base.html.md#dol.base.Store)
 
@@ -332,7 +332,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A `__repr__` showing the `_init_kwargs` the instance was created with.
 
-### *class* dol.filesys.TextFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, \*\*kwargs)
+### *class* dol.filesys.TextFiles(\*args, delete_func=None, write_open_kwargs=None, write_func=None, atomic=False, \*\*kwargs)
 
 Bases: [`PrefixRelativizationMixin`](dol.paths.html.md#dol.paths.PrefixRelativizationMixin), [`Store`](dol.base.html.md#dol.base.Store)
 
