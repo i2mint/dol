@@ -1,26 +1,46 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-01T15:24:52.625439Z
-commit_sha,24eb28e65845d3029ef01c72de4bcb1aa3467b97
-commit_message,Merge 14ca369a08886ad8edacb20bad666aae63660276 into 3bb6941628f847a2b96e6e7debc02d77e579dc08
+timestamp,2026-12-01T15:28:26.800783Z
+commit_sha,39c9a70f74c56ff35a4d33a418e6cab3b8f098fa
+commit_message,"Files(rootdir, atomic=True): atomic writes and the defaults that go with them (#213) (#226)
+
+* Files(rootdir, atomic=True): atomic writes and the defaults that go with them (#213)
+
+The atomic=True facade of #210 item 2: each value goes through atomic_write
+(hidden temp file beside the target, then os.replace), so a reader never sees a
+partial value and a write killed half way leaves the old one whole. It also
+defaults read_retry=DFLT_RETRY and strict_key_errors=True (explicit values win);
+write_func and write_open_kwargs conflict with it (ValueError). Temp files are
+never keys, now also with include_hidden=True. Folders stay with
+mk_dirs_if_missing (composition tested). Default atomic=False: unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* Files(atomic=True): Windows-portable tests, repr keeps atomic=True, docstring says what is covered (#213 review)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---------
+
+Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>"
 python_version,3.10
 metrics.umpyre_stats.num_functions,6220
 metrics.umpyre_stats.num_classes,1547
-metrics.umpyre_stats.total_lines,243536
-metrics.umpyre_stats.empty_lines,30131
-metrics.umpyre_stats.comment_lines,13243
-metrics.umpyre_stats.docs_lines,28325
-metrics.umpyre_stats.function_lines,102218
-metrics.umpyre_stats.empty_lines_ratio,0.12372298140726627
-metrics.umpyre_stats.comment_lines_ratio,0.05437799750344918
-metrics.umpyre_stats.function_lines_ratio,0.4197243939294396
-metrics.umpyre_stats.mean_lines_per_function,16.433762057877814
+metrics.umpyre_stats.total_lines,243504
+metrics.umpyre_stats.empty_lines,30125
+metrics.umpyre_stats.comment_lines,13241
+metrics.umpyre_stats.docs_lines,28297
+metrics.umpyre_stats.function_lines,102196
+metrics.umpyre_stats.empty_lines_ratio,0.12371460017083909
+metrics.umpyre_stats.comment_lines_ratio,0.0543769301530981
+metrics.umpyre_stats.function_lines_ratio,0.41968920428411854
+metrics.umpyre_stats.mean_lines_per_function,16.430225080385853
 metrics.umpyre_stats.files_analyzed,570
-metrics.umpyre_stats.pypi_version,0.4.4
+metrics.umpyre_stats.pypi_version,0.4.5
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-01T15:23:54Z
+metrics.workflow_status.last_success_timestamp,2026-12-01T15:25:07Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/dol/actions/runs/46678324799
+metrics.workflow_status.run_url,https://github.com/i2mint/dol/actions/runs/46678732586
 metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
@@ -36,4 +56,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,7.760112285614014
+collection_duration_seconds,5.098895788192749
