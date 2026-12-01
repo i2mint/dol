@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 5.759338855743408,
+  "collection_duration_seconds": 7.247794151306152,
   "commit_message": "FileLock: validate the cached lock path by its folder, not the file (#214 review)\n\nThe first version checked the target file's identity, which a file moved to\nanother folder keeps (as does a file recreated on a reused inode): the cached\nlock path went stale and two FileLocks on one file could both hold. The cache\nis now valid only while the target is not itself a symlink and its folder is\nthe lock file's folder (same device and inode), which matches a fresh\nresolution exactly. Tests for the moved-file and mv+chdir cases; entry\n50 -> 14 us, append 68 -> 25 us.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
   "commit_sha": "aafa2b06f11c31e96c40fd5794fde776f10e63c0",
   "metrics": {
@@ -11,19 +11,19 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 13241,
-      "comment_lines_ratio": 0.05439100233732198,
-      "docs_lines": 28274,
-      "empty_lines": 30121,
-      "empty_lines_ratio": 0.12373018513726118,
-      "files_analyzed": 570,
-      "function_lines": 102135,
-      "function_lines_ratio": 0.41954724142605393,
-      "mean_lines_per_function": 16.425699581859117,
-      "num_classes": 1547,
-      "num_functions": 6218,
+      "comment_lines": 12860,
+      "comment_lines_ratio": 0.05420945250982177,
+      "docs_lines": 27379,
+      "empty_lines": 29084,
+      "empty_lines_ratio": 0.12259935589390797,
+      "files_analyzed": 559,
+      "function_lines": 97813,
+      "function_lines_ratio": 0.41231642133306357,
+      "mean_lines_per_function": 16.533637592968223,
+      "num_classes": 1486,
+      "num_functions": 5916,
       "pypi_version": "0.4.4",
-      "total_lines": 243441
+      "total_lines": 237228
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-01T15:19:07.922667Z",
+  "timestamp": "2026-12-01T15:19:16.468994Z",
   "workflow_status": {}
 }
