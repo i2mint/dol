@@ -570,6 +570,35 @@ def _is_same_file(fd: int, path: str) -> bool:
     return (st.st_ino, st.st_dev) == (fst.st_ino, fst.st_dev)
 
 
+def _lock_path_still_valid(target: str, lock_path: str) -> bool:
+    """Whether ``lock_path``, the lock file resolved for ``target`` earlier, still
+    names the lock file a fresh resolution would (#214): ``target`` is not itself a
+    symlink and its folder is the folder ``lock_path`` sits in (same device and inode),
+    so both name the same entry of that folder. (The strings may differ across a bind
+    mount; the file they name does not.)
+    Three ``stat`` calls instead of ``realpath``'s one per component. ``False`` (so
+    resolve again) whenever that cannot be told: a link, a folder gone, no inode
+    numbers."""
+    if os.path.basename(target) in (os.curdir, os.pardir):
+        return False
+    try:
+        if stat.S_ISLNK(os.lstat(target).st_mode):
+            return False
+    except FileNotFoundError:
+        pass  # a missing file is not a link; its folder is checked below
+    except OSError:
+        return False
+    try:
+        here = os.stat(os.path.dirname(target) or os.curdir)
+        there = os.stat(os.path.dirname(lock_path))
+    except OSError:
+        return False
+    return bool(here.st_ino) and (here.st_dev, here.st_ino) == (
+        there.st_dev,
+        there.st_ino,
+    )
+
+
 class FileLock:
     """A reusable, exclusive, advisory lock on a sidecar file ``<path><sidecar>``
     (a shortened hidden name instead, for names near the 255-byte limit).
@@ -593,8 +622,11 @@ class FileLock:
     The lock file is a separate sidecar, not ``path`` itself, so that
     :func:`atomic_write` replacing ``path`` does not swap the file being locked. It sits
     next to the real file (symlinks resolved, as :func:`atomic_write` resolves them), so
-    every link to one file shares one lock. The path is resolved each time the lock is
-    entered (a link retargeted *while* it is held is not followed).
+    every link to one file shares one lock. The path is resolved again on every entry
+    where a cheap check fails (#214): the target is not itself a symlink and its folder
+    is still the lock file's folder (``stat`` of both). So a retargeted link, a moved
+    folder or a changed working directory are followed, as before; a link retargeted
+    *while* the lock is held is not.
 
     >>> import tempfile
     >>> lock = FileLock(os.path.join(tempfile.mkdtemp(), "data.json"))
@@ -639,10 +671,17 @@ class FileLock:
         _live_locks.add(self)
 
     def _resolve_lock_path(self) -> str:
-        """The lock file of the real file ``_target`` names *now*: resolved on every
-        entry, as :func:`atomic_write` resolves on every write, so a long-lived lock
-        follows a retargeted link or a changed working directory (#188)."""
+        """The lock file of the real file ``_target`` names *now*, as
+        :func:`atomic_write` resolves it on every write, so a long-lived lock follows a
+        retargeted link or a changed working directory (#188)."""
         return _lock_path(_physical_path(self._target), self._sidecar)
+
+    def _current_lock_path(self) -> str:
+        """``self.path`` while it is still right, else resolved again (#214:
+        ``realpath`` costs a syscall per path component)."""
+        if _lock_path_still_valid(self._target, self.path):
+            return self.path
+        return self._resolve_lock_path()
 
     def _drop_handle(self) -> None:
         closer, self._closer, self._fh = self._closer, None, None
@@ -653,7 +692,7 @@ class FileLock:
         if self._pid != os.getpid():
             self._fh = self._closer = None  # inherited over a fork: leave it be
             self._pid = os.getpid()
-        lock_path = self._resolve_lock_path()
+        lock_path = self._current_lock_path()
         if self._fh is not None and lock_path != self.path:
             self._drop_handle()  # the link was retargeted, or the cwd changed
         self.path = lock_path
