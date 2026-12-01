@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 7.247794151306152,
-  "commit_message": "FileLock: validate the cached lock path by its folder, not the file (#214 review)\n\nThe first version checked the target file's identity, which a file moved to\nanother folder keeps (as does a file recreated on a reused inode): the cached\nlock path went stale and two FileLocks on one file could both hold. The cache\nis now valid only while the target is not itself a symlink and its folder is\nthe lock file's folder (same device and inode), which matches a fresh\nresolution exactly. Tests for the moved-file and mv+chdir cases; entry\n50 -> 14 us, append 68 -> 25 us.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-  "commit_sha": "aafa2b06f11c31e96c40fd5794fde776f10e63c0",
+  "collection_duration_seconds": 8.083740234375,
+  "commit_message": "Merge aafa2b06f11c31e96c40fd5794fde776f10e63c0 into 537e9fde785c8e3c5a3911d4c6a92ec5a5d00e8d",
+  "commit_sha": "83146b9763bf189860af748474b0304e2d162c2f",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-01T15:19:16.468994Z",
+  "timestamp": "2026-12-01T15:19:21.848191Z",
   "workflow_status": {}
 }
