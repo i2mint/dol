@@ -522,39 +522,99 @@ def _count_resolutions(monkeypatch):
     return calls
 
 
-def test_filelock_does_not_resolve_again_while_the_file_is_unchanged(
+def _fresh_lock_path(target):
+    from dol.atomic import DFLT_LOCK_SIDECAR, _lock_path
+
+    return _lock_path(os.path.realpath(target), DFLT_LOCK_SIDECAR)
+
+
+def test_filelock_does_not_resolve_again_while_its_folder_is_unchanged(
     tmp_path, monkeypatch
 ):
     # #214: realpath costs a syscall per path component, on every entry
     from dol import FileLock
 
     target = tmp_path / "data.json"
-    target.write_bytes(b"{}")
     lock = FileLock(target)
     calls = _count_resolutions(monkeypatch)
-    for _ in range(3):
+    with lock:  # missing
+        pass
+    target.write_bytes(b"{}")  # created
+    for _ in range(2):
         with lock:
-            target.write_bytes(b"[]")  # writes change mtime/ctime, not the file
-    assert calls == []
-    atomic_write(target, b"{}")  # a replaced file is another file: resolved again
+            target.write_bytes(b"[]")  # written in place
+    atomic_write(target, b"{}")  # replaced: another inode, the same path
     calls.clear()  # atomic_write resolves too
     with lock:
         pass
-    assert len(calls) == 1
+    assert calls == []
+    assert lock.path == _fresh_lock_path(target)
     lock.close()
 
 
-def test_filelock_resolves_on_every_entry_while_the_file_is_missing(
-    tmp_path, monkeypatch
-):
+@posix_only
+def test_filelock_resolves_every_entry_through_a_symlink(tmp_path, monkeypatch):
     from dol import FileLock
 
-    lock = FileLock(tmp_path / "data.json")
+    (tmp_path / "data.json").write_bytes(b"{}")
+    link = tmp_path / "link.json"
+    link.symlink_to("data.json")
+    lock = FileLock(link)
     calls = _count_resolutions(monkeypatch)
     for _ in range(2):
         with lock:
             pass
     assert len(calls) == 2
+    lock.close()
+
+
+def _assert_one_lock_for_the_file(lock, target):
+    """``lock`` holds the lock a fresh FileLock of ``target`` would take."""
+    from dol import FileLock
+
+    assert lock.path == _fresh_lock_path(target)
+    with pytest.raises(RuntimeError):  # same thread, same lock file: refused
+        with FileLock(target):
+            pass
+
+
+@posix_only
+def test_filelock_follows_a_file_moved_into_a_retargeted_folder_link(tmp_path):
+    # the file keeps its inode while its folder changes (review of #214)
+    from dol import FileLock
+
+    for day in ("day1", "day2"):
+        (tmp_path / day).mkdir()
+    (tmp_path / "day1" / "f").write_bytes(b"")
+    current = tmp_path / "current"
+    current.symlink_to("day1")
+    lock = FileLock(current / "f")
+    with lock:
+        pass
+    os.rename(tmp_path / "day1" / "f", tmp_path / "day2" / "f")
+    current.unlink()
+    current.symlink_to("day2")
+    with lock:
+        _assert_one_lock_for_the_file(lock, current / "f")
+    lock.close()
+
+
+def test_filelock_follows_a_relative_file_moved_with_the_working_directory(
+    tmp_path, monkeypatch
+):
+    from dol import FileLock
+
+    for d in ("a", "b"):
+        (tmp_path / d).mkdir()
+    (tmp_path / "a" / "f").write_bytes(b"")
+    monkeypatch.chdir(tmp_path / "a")
+    lock = FileLock("f")
+    with lock:
+        pass
+    os.rename(tmp_path / "a" / "f", tmp_path / "b" / "f")
+    monkeypatch.chdir(tmp_path / "b")
+    with lock:
+        _assert_one_lock_for_the_file(lock, "f")
     lock.close()
 
 
@@ -569,32 +629,11 @@ def test_filelock_follows_a_retargeted_folder_link_of_an_existing_file(tmp_path)
     current.symlink_to("day1")
     lock = FileLock(current / "log.jsonl")
     with lock:
-        assert os.path.dirname(lock.path) == os.path.realpath(tmp_path / "day1")
+        pass
     current.unlink()
     current.symlink_to("day2")
     with lock:
-        assert os.path.dirname(lock.path) == os.path.realpath(tmp_path / "day2")
-    lock.close()
-
-
-@posix_only
-def test_filelock_follows_a_link_recreated_to_the_same_target_elsewhere(tmp_path):
-    # the file a link names is unchanged, but the link now goes through another
-    # folder link: the lock path (beside the real file) stays right either way
-    from dol import FileLock
-
-    (tmp_path / "a").mkdir()
-    (tmp_path / "a" / "f").write_bytes(b"")
-    (tmp_path / "b").symlink_to("a")
-    link = tmp_path / "link"
-    link.symlink_to("a/f")
-    lock = FileLock(link)
-    with lock:
-        first = lock.path
-    link.unlink()
-    link.symlink_to("b/f")
-    with lock:
-        assert lock.path == first == os.path.realpath(tmp_path / "a" / "f") + ".lock"
+        _assert_one_lock_for_the_file(lock, current / "log.jsonl")
     lock.close()
 
 

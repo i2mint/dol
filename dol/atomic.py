@@ -570,27 +570,32 @@ def _is_same_file(fd: int, path: str) -> bool:
     return (st.st_ino, st.st_dev) == (fst.st_ino, fst.st_dev)
 
 
-def _target_identity(path: str) -> "tuple | None":
-    """What a resolution of ``path`` stays valid for: the identity of the file it names
-    (and of the link itself, when it is one), or ``None`` when that cannot be told
-    (missing file, no inode numbers), so the caller resolves again.
-
-    One ``lstat`` (two for a symlink) instead of ``realpath``'s one per component
-    (#214). A file's own ``ctime`` is left out (every append changes it); a link's is
-    kept, so a link recreated on a reused inode still reads as changed."""
+def _lock_path_still_valid(target: str, lock_path: str) -> bool:
+    """Whether ``lock_path``, the lock file resolved for ``target`` earlier, is still
+    the one a fresh resolution would give (#214): ``target`` is not itself a symlink
+    and its folder is the folder ``lock_path`` sits in (same device and inode; a folder
+    has one real path). Then ``realpath(target)`` is that folder plus the same name.
+    Three ``stat`` calls instead of ``realpath``'s one per component. ``False`` (so
+    resolve again) whenever that cannot be told: a link, a folder gone, no inode
+    numbers."""
+    if os.path.basename(target) in (os.curdir, os.pardir):
+        return False
     try:
-        lst = os.lstat(path)
+        if stat.S_ISLNK(os.lstat(target).st_mode):
+            return False
+    except FileNotFoundError:
+        pass  # a missing file is not a link; its folder is checked below
     except OSError:
-        return None
-    if not lst.st_ino:
-        return None
-    if not stat.S_ISLNK(lst.st_mode):
-        return (lst.st_dev, lst.st_ino)
+        return False
     try:
-        st = os.stat(path)
+        here = os.stat(os.path.dirname(target) or os.curdir)
+        there = os.stat(os.path.dirname(lock_path))
     except OSError:
-        return None
-    return (lst.st_dev, lst.st_ino, lst.st_ctime_ns, st.st_dev, st.st_ino)
+        return False
+    return bool(here.st_ino) and (here.st_dev, here.st_ino) == (
+        there.st_dev,
+        there.st_ino,
+    )
 
 
 class FileLock:
@@ -616,13 +621,11 @@ class FileLock:
     The lock file is a separate sidecar, not ``path`` itself, so that
     :func:`atomic_write` replacing ``path`` does not swap the file being locked. It sits
     next to the real file (symlinks resolved, as :func:`atomic_write` resolves them), so
-    every link to one file shares one lock. The resolution is checked each time the lock
-    is entered, and redone when the file the path names changed (a retargeted link, a
-    replaced file, another working directory) or cannot be told (a missing file); a
-    link retargeted *while* the lock is held is not followed. The check is one
-    ``lstat`` (two through a symlink), not a full resolution (#214): what it cannot see
-    is a link in the chain retargeted to another hard link of the same file, which gets
-    a different lock either way, as hard links always do.
+    every link to one file shares one lock. The path is resolved again on every entry
+    where a cheap check fails (#214): the target is not itself a symlink and its folder
+    is still the lock file's folder (``stat`` of both). So a retargeted link, a moved
+    folder or a changed working directory are followed, as before; a link retargeted
+    *while* the lock is held is not.
 
     >>> import tempfile
     >>> lock = FileLock(os.path.join(tempfile.mkdtemp(), "data.json"))
@@ -655,7 +658,6 @@ class FileLock:
         if not os.path.basename(self._target):
             raise ValueError(f"FileLock takes a file path, not {self._target!r}")
         self._sidecar = os.fsdecode(sidecar)
-        self._resolved_for = None  # _target_identity when self.path was resolved
         self.path = self._resolve_lock_path()
         self._key = None  # the lock file's identity, once opened
         self.poll_interval = poll_interval
@@ -670,17 +672,13 @@ class FileLock:
     def _resolve_lock_path(self) -> str:
         """The lock file of the real file ``_target`` names *now*, as
         :func:`atomic_write` resolves it on every write, so a long-lived lock follows a
-        retargeted link or a changed working directory (#188). Remembers what the
-        resolution is valid for (identity taken first: a change racing it only costs
-        one more resolution)."""
-        self._resolved_for = _target_identity(self._target)
+        retargeted link or a changed working directory (#188)."""
         return _lock_path(_physical_path(self._target), self._sidecar)
 
     def _current_lock_path(self) -> str:
-        """``self.path`` while the file ``_target`` names is unchanged; else resolved
-        again (#214: ``realpath`` costs a syscall per path component)."""
-        identity = _target_identity(self._target)
-        if identity is not None and identity == self._resolved_for:
+        """``self.path`` while it is still right, else resolved again (#214:
+        ``realpath`` costs a syscall per path component)."""
+        if _lock_path_still_valid(self._target, self.path):
             return self.path
         return self._resolve_lock_path()
 
