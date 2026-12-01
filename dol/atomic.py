@@ -571,10 +571,11 @@ def _is_same_file(fd: int, path: str) -> bool:
 
 
 def _lock_path_still_valid(target: str, lock_path: str) -> bool:
-    """Whether ``lock_path``, the lock file resolved for ``target`` earlier, is still
-    the one a fresh resolution would give (#214): ``target`` is not itself a symlink
-    and its folder is the folder ``lock_path`` sits in (same device and inode; a folder
-    has one real path). Then ``realpath(target)`` is that folder plus the same name.
+    """Whether ``lock_path``, the lock file resolved for ``target`` earlier, still
+    names the lock file a fresh resolution would (#214): ``target`` is not itself a
+    symlink and its folder is the folder ``lock_path`` sits in (same device and inode),
+    so both name the same entry of that folder. (The strings may differ across a bind
+    mount; the file they name does not.)
     Three ``stat`` calls instead of ``realpath``'s one per component. ``False`` (so
     resolve again) whenever that cannot be told: a link, a folder gone, no inode
     numbers."""
