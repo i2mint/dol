@@ -945,6 +945,177 @@ class LockedAppender:
 
 
 # ---------------------------------------------------------------------------
+# Conditional writes: compare-and-set and create-once
+
+
+def sha256_version(data: bytes) -> str:
+    """The default opaque version of stored bytes: their sha256 hex digest (what
+    ``dol.content_hash`` gives).
+
+    >>> sha256_version(b"")[:8]
+    'e3b0c442'
+    """
+    return hashlib.sha256(data).hexdigest()
+
+
+class WriteConflict(ValueError):
+    """A conditional write found a stored version other than the expected one.
+
+    ``key`` is the path as the caller gave it, ``expected`` what the writer said it
+    read (``None``: nothing stored), ``actual`` the version found (``None``: nothing
+    stored).
+    """
+
+    def __init__(self, key, expected, actual):
+        super().__init__(f"{key}: expected version {expected!r}, found {actual!r}")
+        self.key, self.expected, self.actual = key, expected, actual
+
+
+class KeyConflict(WriteConflict):
+    """A create-once key already holds different content (``expected`` is ``None``)."""
+
+    def __init__(self, key, actual=None):
+        ValueError.__init__(self, f"{key}: already written with different content")
+        self.key, self.expected, self.actual = key, None, actual
+
+
+def _read_bytes_or_none(path: str) -> "bytes | None":
+    try:
+        with open(path, "rb") as fp:
+            return fp.read()
+    except FileNotFoundError:
+        return None
+
+
+def _as_bytes(data, who: str) -> bytes:
+    if not isinstance(data, _BYTES_LIKE):
+        raise TypeError(
+            f"{who} takes bytes-like data, not {type(data).__name__}: the version of "
+            "the new content must be computable before it is written"
+        )
+    return bytes(data)
+
+
+@contextmanager
+def _conditional_section(path, who: str, lock, warn_unlocked: bool):
+    """Hold ``path``'s lock (or the ``lock`` given) for a read-check-write section."""
+    own_lock = lock is None
+    if own_lock:
+        lock = FileLock(os.fsdecode(path) if not isinstance(path, str) else path)
+    try:
+        with lock as entered:
+            if not _is_held(entered) and warn_unlocked:
+                warnings.warn(
+                    f"{who}: could not lock {path!r}; concurrent writers may "
+                    "overwrite each other",
+                    stacklevel=4,
+                )
+            yield
+    finally:
+        if own_lock:
+            lock.close()
+
+
+def put_if_match(
+    path,
+    data: bytes,
+    *,
+    if_match: "str | None" = None,
+    if_none_match: bool = False,
+    version: Callable = sha256_version,
+    lock=None,
+    warn_unlocked: bool = True,
+    fsync: bool = False,
+    perms: "int | None" = None,
+    retry: Callable = DFLT_RETRY,
+) -> str:
+    """Write ``data`` to ``path`` only if the stored version is the expected one.
+
+    :param data: Bytes-like (not an iterable of chunks: its version must be known
+        before it is written).
+    :param if_match: The version the writer read (``If-Match``): refused with
+        :class:`WriteConflict` unless the stored bytes have exactly that version, so a
+        missing file always conflicts.
+    :param if_none_match: ``True`` (``If-None-Match: *``): refused unless nothing is
+        stored. Not together with ``if_match``.
+    :param version: ``bytes -> version`` of the stored bytes, opaque to callers
+        (compared with ``==``). Default :func:`sha256_version`. It is computed from a
+        full read of the stored file, under the lock.
+    :param lock, warn_unlocked: As for :func:`update_json`: the context manager to
+        hold (pass ``contextlib.nullcontext()`` inside a section that already holds the
+        file's lock), and whether to warn when the lock is not held.
+    :param fsync, perms, retry: As for :func:`atomic_write`.
+
+    With neither condition the write is unconditional. Returns the new version.
+    Checked and written under the file's lock with :func:`atomic_write`: safe between
+    processes on one machine, and only against writers that go through this function,
+    :func:`update_json` or :func:`file_lock` (a plain write in between is lost). Not
+    safe across machines over a synced folder.
+
+    >>> import tempfile
+    >>> path = os.path.join(tempfile.mkdtemp(), "doc.json")
+    >>> v1 = put_if_match(path, b"{}", if_none_match=True)
+    >>> v2 = put_if_match(path, b'{"a": 1}', if_match=v1)
+    >>> try:
+    ...     put_if_match(path, b'{"a": 2}', if_match=v1)  # stale
+    ... except WriteConflict as conflict:
+    ...     conflict.expected == v1, conflict.actual == v2
+    (True, True)
+    """
+    if if_match is not None and if_none_match:
+        raise ValueError("if_match and if_none_match are exclusive")
+    data = _as_bytes(data, "put_if_match")
+    new_version = version(data)
+    physical = _physical_path(path)
+    with _conditional_section(physical, "put_if_match", lock, warn_unlocked):
+        stored = _read_bytes_or_none(physical)
+        actual = None if stored is None else version(stored)
+        if if_none_match and stored is not None:
+            raise WriteConflict(path, None, actual)
+        if if_match is not None and actual != if_match:
+            raise WriteConflict(path, if_match, actual)
+        atomic_write(physical, data, fsync=fsync, perms=perms, retry=retry)
+    return new_version
+
+
+def create_once(
+    path,
+    data: bytes,
+    *,
+    lock=None,
+    warn_unlocked: bool = True,
+    fsync: bool = False,
+    perms: "int | None" = None,
+    retry: Callable = DFLT_RETRY,
+) -> bool:
+    """Write ``data`` to ``path`` only if nothing is there; ``True`` when created.
+
+    An identical second write is a no-op (``False``); different content raises
+    :class:`KeyConflict` (a :class:`WriteConflict`). Same arguments, locking and scope
+    as :func:`put_if_match`.
+
+    >>> import tempfile
+    >>> path = os.path.join(tempfile.mkdtemp(), "k")
+    >>> create_once(path, b"x"), create_once(path, b"x")
+    (True, False)
+    >>> create_once(path, b"y")
+    Traceback (most recent call last):
+      ...
+    dol.atomic.KeyConflict: ...: already written with different content
+    """
+    data = _as_bytes(data, "create_once")
+    physical = _physical_path(path)
+    with _conditional_section(physical, "create_once", lock, warn_unlocked):
+        stored = _read_bytes_or_none(physical)
+        if stored is None:
+            atomic_write(physical, data, fsync=fsync, perms=perms, retry=retry)
+            return True
+        if stored == data:
+            return False
+        raise KeyConflict(path)
+
+
+# ---------------------------------------------------------------------------
 # update_json: a locked read-modify-write of one JSON file
 
 
