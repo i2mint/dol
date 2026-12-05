@@ -1,4 +1,4 @@
-> built 2026-12-01 15:33 UTC from 7e62acf (master) · dol 0.4.7. Details: build_info.json
+> built 2026-12-05 23:19 UTC from 94cbe79 (master) · dol 0.4.8. Details: build_info.json
 
 # index.html.md
 
@@ -4632,6 +4632,7 @@ interface, and transforms that interface with composable layers. Start with
 | [`explicit`](_autosummary/dol.explicit.html.md#module-dol.explicit)                               | Stores whose keys are given explicitly, with values fetched lazily from a source.                               |
 | [`filesys`](_autosummary/dol.filesys.html.md#module-dol.filesys)                                 | File system access: dict-like stores over folders and files.                                                    |
 | [`gitignore`](_autosummary/dol.gitignore.html.md#module-dol.gitignore)                             | Read `.gitignore` lines by git's rules, as a key filter over a store's keys.                                    |
+| [`key_checks`](_autosummary/dol.key_checks.html.md#module-dol.key_checks)                           | Opt-in strict key check (`dol.strict_keys`) for file stores whose keys come from outside.                       |
 | [`kv_codecs`](_autosummary/dol.kv_codecs.html.md#module-dol.kv_codecs)                             | Tools to make Key-Value Codecs (encoder-decoder pairs) from standard library tools.                             |
 | [`misc`](_autosummary/dol.misc.html.md#module-dol.misc)                                       | Functions to read from and write to misc sources, choosing the codec from the key.                              |
 | [`mixins`](_autosummary/dol.mixins.html.md#module-dol.mixins)                                   | Mixins that add or restrict store behaviours.                                                                   |
@@ -4651,6 +4652,141 @@ interface, and transforms that interface with composable layers. Start with
 | [`trash`](_autosummary/dol.trash.html.md#module-dol.trash)                                     | Cross-platform file trash/recycle bin functionality for dol.                                                    |
 | [`util`](_autosummary/dol.util.html.md#module-dol.util)                                       | General util objects: function composition, grouping, partial classes, file helpers.                            |
 | [`zipfiledol`](_autosummary/dol.zipfiledol.html.md#module-dol.zipfiledol)                           | Data object layers and other utils to work with zip files.                                                      |
+
+
+# _autosummary/dol.key_checks.html.md
+
+# dol.key_checks
+
+Opt-in strict key check (`dol.strict_keys`) for file stores whose keys come from outside.
+
+`Files` already refuses a key that leaves its root. It still accepts hidden names,
+names shaped like `atomic_write`’s temp files, empty and `.` segments, trailing
+separators and (on Windows) reserved names. For a store that takes keys from users or
+requests, wrap it:
+
+```default
+store = strict_keys(mk_dirs_if_missing(Files(rootdir)))
+store['notes/a.txt'] = b'ok'
+store['.git/config'] = b''    # KeyValidationError, before any file or folder is made
+```
+
+`strict_keys` is a key-validating wrapper: nothing about the wrapped store changes, and
+the unwrapped `Files` keeps its behaviour. Each rule is a function
+`(segment, *, windows) -> reason or None` run on every segment of the key ; pass your own `rules` to add or drop one.
+
+```pycon
+>>> import tempfile
+>>> from dol.filesys import Files, mk_dirs_if_missing
+>>> s = strict_keys(mk_dirs_if_missing(Files(tempfile.mkdtemp())))
+>>> s['a/b.txt'] = b'ok'
+>>> s['a/.hidden'] = b'no'
+Traceback (most recent call last):
+  ...
+dol.filesys.KeyValidationError: ...hidden name...
+>>> 'a/.hidden' in s
+False
+```
+
+### Module Attributes
+
+| [`WINDOWS_RESERVED`](_autosummary/dol.key_checks.html.md#dol.key_checks.WINDOWS_RESERVED)   | Names Windows reserves for devices, with or without an extension.   |
+|---------------------------------------------------------------------|---------------------------------------------------------------------|
+| [`MAX_NAME_BYTES`](_autosummary/dol.key_checks.html.md#dol.key_checks.MAX_NAME_BYTES)     | The longest file name most file systems store, in bytes.            |
+
+### Functions
+
+| [`empty_or_dot_segment`](_autosummary/dol.key_checks.html.md#dol.key_checks.empty_or_dot_segment)(segment, \*[, windows])   | Refuse an empty segment (`a//b`, a trailing separator) and `.` / `..`.                                                    |
+|-------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| [`hidden_name`](_autosummary/dol.key_checks.html.md#dol.key_checks.hidden_name)(segment, \*[, windows])            | Refuse a hidden name: `Files` skips it when iterating (unless `include_hidden`).                                          |
+| [`key_problem`](_autosummary/dol.key_checks.html.md#dol.key_checks.key_problem)(key, \*[, rules, windows])         | Why `key` is refused, or `None`.                                                                                          |
+| [`strict_keys`](_autosummary/dol.key_checks.html.md#dol.key_checks.strict_keys)(store, \*[, rules, windows])       | Wrap `store` so keys are checked before anything is read, written or deleted.                                             |
+| [`temp_file_shape`](_autosummary/dol.key_checks.html.md#dol.key_checks.temp_file_shape)(segment, \*[, windows])        | Refuse a name shaped like an `atomic_write` temp file.                                                                    |
+| [`unstorable_name`](_autosummary/dol.key_checks.html.md#dol.key_checks.unstorable_name)(segment, \*[, windows])        | Refuse control characters (including NUL) and names over [`MAX_NAME_BYTES`](_autosummary/dol.key_checks.html.md#dol.key_checks.MAX_NAME_BYTES). |
+| [`windows_unsafe`](_autosummary/dol.key_checks.html.md#dol.key_checks.windows_unsafe)(segment, \*[, windows])         | Refuse reserved device names and characters Windows cannot store (when `windows`).                                        |
+
+### Classes
+
+| [`StrictKeys`](_autosummary/dol.key_checks.html.md#dol.key_checks.StrictKeys)(store, \*, check)   | A store whose keys are checked first: see [`strict_keys()`](_autosummary/dol.key_checks.html.md#dol.key_checks.strict_keys).   |
+|---------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
+
+### dol.key_checks.MAX_NAME_BYTES *= 255*
+
+The longest file name most file systems store, in bytes.
+
+### *class* dol.key_checks.StrictKeys(store, , check)
+
+Bases: [`Store`](_autosummary/dol.base.html.md#dol.base.Store)
+
+A store whose keys are checked first: see [`strict_keys()`](_autosummary/dol.key_checks.html.md#dol.key_checks.strict_keys).
+
+### dol.key_checks.WINDOWS_RESERVED *= frozenset({'AUX', 'COM0', 'COM1', 'COM2', 'COM3', 'COM4', 'COM5', 'COM6', 'COM7', 'COM8', 'COM9', 'COM²', 'COM³', 'COM¹', 'CON', 'CONIN$', 'CONOUT$', 'LPT0', 'LPT1', 'LPT2', 'LPT3', 'LPT4', 'LPT5', 'LPT6', 'LPT7', 'LPT8', 'LPT9', 'LPT²', 'LPT³', 'LPT¹', 'NUL', 'PRN'})*
+
+Names Windows reserves for devices, with or without an extension.
+
+### dol.key_checks.empty_or_dot_segment(segment, , windows=False)
+
+Refuse an empty segment (`a//b`, a trailing separator) and `.` / `..`.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### dol.key_checks.hidden_name(segment, , windows=False)
+
+Refuse a hidden name: `Files` skips it when iterating (unless `include_hidden`).
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### dol.key_checks.key_problem(key, \*, rules=(<function empty_or_dot_segment>, <function hidden_name>, <function temp_file_shape>, <function unstorable_name>, <function windows_unsafe>), windows=True)
+
+Why `key` is refused, or `None`. `key` is the store’s key, relative to its root.
+
+```pycon
+>>> key_problem('a/b.txt'), key_problem('a/.git/b'), key_problem('a/')
+(None, "hidden name in 'a/.git/b'", "empty segment (a doubled or trailing separator) in 'a/'")
+>>> key_problem('con.txt', windows=True)
+"Windows reserved device name in 'con.txt'"
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### dol.key_checks.strict_keys(store, \*, rules=(<function empty_or_dot_segment>, <function hidden_name>, <function temp_file_shape>, <function unstorable_name>, <function windows_unsafe>), windows=True)
+
+Wrap `store` so keys are checked before anything is read, written or deleted.
+
+A refused key raises [`dol.filesys.KeyValidationError`](_autosummary/dol.filesys.html.md#dol.filesys.KeyValidationError) (a `KeyError`) from
+`[]`, `[]=` and `del`, before a file or folder is touched; `key in store` is
+just `False`, and `get` / `pop(k, default)` return the default, as for any
+`KeyError`. `windows=True` (the default) also applies the Windows rules, so a
+store that is later synced to Windows or SMB stays safe; pass `windows=False` to
+follow POSIX rules only. Keys are the store’s own (relative to its root): one that starts with a
+separator has an empty first segment and is refused.
+
+* **Return type:**
+  [`StrictKeys`](_autosummary/dol.key_checks.html.md#dol.key_checks.StrictKeys)
+
+### dol.key_checks.temp_file_shape(segment, , windows=False)
+
+Refuse a name shaped like an `atomic_write` temp file.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### dol.key_checks.unstorable_name(segment, , windows=False)
+
+Refuse control characters (including NUL) and names over [`MAX_NAME_BYTES`](_autosummary/dol.key_checks.html.md#dol.key_checks.MAX_NAME_BYTES).
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### dol.key_checks.windows_unsafe(segment, , windows=False)
+
+Refuse reserved device names and characters Windows cannot store (when `windows`).
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 
 # _autosummary/dol.kv_codecs.html.md
@@ -18239,20 +18375,18 @@ See `zip_compress` for usage examples.
 
 # About this build
 
-This documentation was built on **2026-12-01 15:33 UTC** from commit <a href="https://github.com/i2mint/dol/commit/7e62acfcd6754347f480b91071d00aed8ecfc30d"><code>7e62acf</code></a> on branch <code>master</code>, for **dol 0.4.7** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 23:19 UTC** from commit <a href="https://github.com/i2mint/dol/commit/94cbe7905daa2ba7dfc1185bba58503c3c43e153"><code>94cbe79</code></a> on branch <code>master</code>, for **dol 0.4.8** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.4.7) is ahead of the latest release on PyPI (0.4.6): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                   |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/dol/commit/7e62acfcd6754347f480b91071d00aed8ecfc30d"><code>7e62acfcd6754347f480b91071d00aed8ecfc30d</code></a> |
+| Commit              | <a href="https://github.com/i2mint/dol/commit/94cbe7905daa2ba7dfc1185bba58503c3c43e153"><code>94cbe7905daa2ba7dfc1185bba58503c3c43e153</code></a> |
 | Branch              | <code>master</code>                                                                                                                               |
-| Tags at this commit | <code>0.4.7</code>                                                                                                                                |
+| Tags at this commit | <code>0.4.8</code>                                                                                                                                |
 | Working tree        | clean                                                                                                                                             |
 | Remote              | <code>https://github.com/i2mint/dol</code>                                                                                                        |
 
@@ -18261,15 +18395,15 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/dol</code>                                                                    |
-| Run          | <a href="https://github.com/i2mint/dol/actions/runs/46680037270">46680037270</a>           |
+| Run          | <a href="https://github.com/i2mint/dol/actions/runs/47581544502">47581544502</a>           |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>ddad3ba1028711c3c397f6fe3797fbd71e70a399</code> (in the history of the built commit) |
+| Event commit | <code>4b06a9a4538f48a2757ef723ca6597a6a0a2c229</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -18288,14 +18422,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/dol/0.4.6/">0.4.6</a>, older than the documented version (0.4.7).
+Latest release: <a href="https://pypi.org/project/dol/0.4.8/">0.4.8</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 7e62acfcd6754347f480b91071d00aed8ecfc30d
-pip install "epythet==0.2.25"
+git checkout 94cbe7905daa2ba7dfc1185bba58503c3c43e153
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

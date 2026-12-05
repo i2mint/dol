@@ -2,20 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-12-01 15:33 UTC** from commit <a href="https://github.com/i2mint/dol/commit/7e62acfcd6754347f480b91071d00aed8ecfc30d"><code>7e62acf</code></a> on branch <code>master</code>, for **dol 0.4.7** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 23:19 UTC** from commit <a href="https://github.com/i2mint/dol/commit/94cbe7905daa2ba7dfc1185bba58503c3c43e153"><code>94cbe79</code></a> on branch <code>master</code>, for **dol 0.4.8** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.4.7) is ahead of the latest release on PyPI (0.4.6): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                   |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/dol/commit/7e62acfcd6754347f480b91071d00aed8ecfc30d"><code>7e62acfcd6754347f480b91071d00aed8ecfc30d</code></a> |
+| Commit              | <a href="https://github.com/i2mint/dol/commit/94cbe7905daa2ba7dfc1185bba58503c3c43e153"><code>94cbe7905daa2ba7dfc1185bba58503c3c43e153</code></a> |
 | Branch              | <code>master</code>                                                                                                                               |
-| Tags at this commit | <code>0.4.7</code>                                                                                                                                |
+| Tags at this commit | <code>0.4.8</code>                                                                                                                                |
 | Working tree        | clean                                                                                                                                             |
 | Remote              | <code>https://github.com/i2mint/dol</code>                                                                                                        |
 
@@ -24,15 +22,15 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/dol</code>                                                                    |
-| Run          | <a href="https://github.com/i2mint/dol/actions/runs/46680037270">46680037270</a>           |
+| Run          | <a href="https://github.com/i2mint/dol/actions/runs/47581544502">47581544502</a>           |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>ddad3ba1028711c3c397f6fe3797fbd71e70a399</code> (in the history of the built commit) |
+| Event commit | <code>4b06a9a4538f48a2757ef723ca6597a6a0a2c229</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -51,14 +49,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/dol/0.4.6/">0.4.6</a>, older than the documented version (0.4.7).
+Latest release: <a href="https://pypi.org/project/dol/0.4.8/">0.4.8</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 7e62acfcd6754347f480b91071d00aed8ecfc30d
-pip install "epythet==0.2.25"
+git checkout 94cbe7905daa2ba7dfc1185bba58503c3c43e153
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
