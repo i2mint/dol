@@ -945,6 +945,121 @@ class LockedAppender:
 
 
 # ---------------------------------------------------------------------------
+# Conditional writes: compare-and-set and create-once
+
+
+def content_hash(data: bytes) -> str:
+    """The default opaque version of stored bytes: their sha256 hex digest.
+
+    >>> content_hash(b"")[:8]
+    'e3b0c442'
+    """
+    return hashlib.sha256(data).hexdigest()
+
+
+class WriteConflict(Exception):
+    """A conditional write found a stored version other than the expected one.
+
+    ``key`` is the path, ``expected`` what the writer said it read (``None``: nothing
+    stored), ``actual`` the version found (``None``: nothing stored).
+    """
+
+    def __init__(self, key, expected, actual):
+        super().__init__(f"{key}: expected version {expected!r}, found {actual!r}")
+        self.key, self.expected, self.actual = key, expected, actual
+
+
+class KeyConflict(Exception):
+    """A create-once key already holds different content."""
+
+    def __init__(self, key):
+        super().__init__(f"{key}: already written with different content")
+        self.key = key
+
+
+def _read_bytes_or_none(path: str) -> "bytes | None":
+    try:
+        with open(path, "rb") as fp:
+            return fp.read()
+    except FileNotFoundError:
+        return None
+
+
+def put_if_match(
+    path,
+    data: bytes,
+    *,
+    if_match: "str | None" = None,
+    if_none_match: bool = False,
+    version: Callable = content_hash,
+    fsync: bool = False,
+    perms: "int | None" = None,
+) -> str:
+    """Write ``data`` to ``path`` only if the stored version is the expected one.
+
+    :param if_match: The version the writer read (``If-Match``): refused with
+        :class:`WriteConflict` unless the stored bytes have exactly that version, so a
+        missing file always conflicts.
+    :param if_none_match: ``True`` (``If-None-Match: *``): refused unless nothing is
+        stored. Not together with ``if_match``.
+    :param version: ``bytes -> str``; the version is opaque to callers. Default
+        :func:`content_hash`.
+
+    With neither condition the write is unconditional. Returns the new version.
+    Checked and written under :func:`file_lock`, with :func:`atomic_write`: safe
+    between processes on one machine. Not safe across machines over a synced folder.
+
+    >>> import tempfile
+    >>> path = os.path.join(tempfile.mkdtemp(), "doc.json")
+    >>> v1 = put_if_match(path, b"{}", if_none_match=True)
+    >>> v2 = put_if_match(path, b'{"a": 1}', if_match=v1)
+    >>> try:
+    ...     put_if_match(path, b'{"a": 2}', if_match=v1)  # stale
+    ... except WriteConflict as conflict:
+    ...     conflict.expected == v1, conflict.actual == v2
+    (True, True)
+    """
+    if if_match is not None and if_none_match:
+        raise ValueError("if_match and if_none_match are exclusive")
+    path = _physical_path(path)
+    with file_lock(path):
+        stored = _read_bytes_or_none(path)
+        actual = None if stored is None else version(stored)
+        if if_none_match and stored is not None:
+            raise WriteConflict(path, None, actual)
+        if if_match is not None and actual != if_match:
+            raise WriteConflict(path, if_match, actual)
+        atomic_write(path, data, fsync=fsync, perms=perms)
+    return version(data)
+
+
+def create_once(path, data: bytes, *, fsync: bool = False, perms: "int | None" = None) -> bool:
+    """Write ``data`` to ``path`` only if nothing is there; ``True`` when created.
+
+    An identical second write is a no-op (``False``); different content raises
+    :class:`KeyConflict`. Same locking and scope as :func:`put_if_match`.
+
+    >>> import tempfile
+    >>> path = os.path.join(tempfile.mkdtemp(), "k")
+    >>> create_once(path, b"x"), create_once(path, b"x")
+    (True, False)
+    >>> create_once(path, b"y")
+    Traceback (most recent call last):
+      ...
+    dol.atomic.KeyConflict: ...: already written with different content
+    """
+    path = _physical_path(path)
+    with file_lock(path):
+        stored = _read_bytes_or_none(path)
+        if stored is None:
+            atomic_write(path, data, fsync=fsync, perms=perms)
+            return True
+        if stored == bytes(data):
+            return False
+        raise KeyConflict(path)
+
+
+# ---------------------------------------------------------------------------
 # update_json: a locked read-modify-write of one JSON file
 
 

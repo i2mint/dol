@@ -110,6 +110,12 @@ from dol.atomic import interrupted_writes  # temps left by killed atomic writes
 from dol.key_checks import strict_keys  # opt-in check of keys that come from outside
 from dol.atomic import update_json  # locked read-modify-write of a JSON file
 from dol.atomic import (
+    put_if_match,  # compare-and-set write: If-Match / If-None-Match, opaque version
+    create_once,  # write once; identical rewrite is a no-op, different is refused
+    WriteConflict,
+    KeyConflict,
+)
+from dol.atomic import (
     locked_update,
 )  # locked read-modify-write of one key of any read-write store
 
