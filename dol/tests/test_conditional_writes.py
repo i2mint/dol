@@ -11,9 +11,9 @@ import pytest
 from dol.atomic import (
     KeyConflict,
     WriteConflict,
-    content_hash,
     create_once,
     put_if_match,
+    sha256_version as content_hash,
 )
 
 
@@ -55,6 +55,47 @@ def test_if_match_on_a_missing_file_conflicts_and_creates_nothing(path):
     assert not os.path.exists(path)
 
 
+def test_chunk_iterables_are_refused_before_anything_is_written(path):
+    with pytest.raises(TypeError):
+        put_if_match(path, (b for b in [b"a", b"b"]))
+    with pytest.raises(TypeError):
+        create_once(path, [b"a"])
+    assert not os.path.exists(path)
+
+
+def test_errors_are_value_errors_and_key_conflict_is_a_write_conflict(path):
+    assert issubclass(WriteConflict, ValueError) and issubclass(KeyConflict, WriteConflict)
+
+
+def test_unlocked_section_warns(path):
+    class Unheld:
+        held = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    with pytest.warns(UserWarning, match="could not lock"):
+        put_if_match(path, b"1", lock=Unheld())
+    import contextlib
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        put_if_match(path, b"2", lock=contextlib.nullcontext())  # nested use
+
+
+def test_error_key_is_the_callers_path(tmp_path):
+    (tmp_path / "t").mkdir()
+    p = str(tmp_path / "t" / ".." / "x")
+    put_if_match(p, b"1")
+    with pytest.raises(WriteConflict) as conflict:
+        put_if_match(p, b"2", if_none_match=True)
+    assert conflict.value.key == p
+
+
 def test_conditions_are_exclusive(path):
     with pytest.raises(ValueError):
         put_if_match(path, b"x", if_match="v", if_none_match=True)
@@ -85,8 +126,15 @@ def test_no_temp_files_are_left(path):
     assert not left  # no temp litter
 
 
+def _slow_version(data):
+    import time
+
+    time.sleep(0.002)  # widen the read-check-write window: no lock => lost updates
+    return content_hash(data)
+
+
 def test_threads_never_lose_an_update(path):
-    put_if_match(path, b"0", if_none_match=True)
+    put_if_match(path, b"0", if_none_match=True, version=_slow_version)
     n_threads, per_thread = 6, 15
 
     def worker():
@@ -98,6 +146,7 @@ def test_threads_never_lose_an_update(path):
                     path,
                     str(int(stored) + 1).encode(),
                     if_match=content_hash(stored),
+                    version=_slow_version,
                 )
                 done += 1
             except WriteConflict:
@@ -111,7 +160,8 @@ def test_threads_never_lose_an_update(path):
 
 _CHILD = """
 import sys
-from dol.atomic import WriteConflict, content_hash, put_if_match
+from dol.atomic import WriteConflict, put_if_match
+from dol.atomic import sha256_version as content_hash
 path = sys.argv[1]
 done = 0
 while done < 10:
