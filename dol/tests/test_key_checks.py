@@ -49,7 +49,7 @@ def test_refused_keys_raise_before_anything_is_made(store, key):
 def test_good_keys_roundtrip(store):
     s, root = store
     s["notes/a.txt"] = b"hi"
-    assert s["notes/a.txt"] == b"hi" and list(s) == ["notes/a.txt"]
+    assert s["notes/a.txt"] == b"hi" and [k.replace(os.sep, "/") for k in s] == ["notes/a.txt"]
     del s["notes/a.txt"]
 
 
@@ -103,7 +103,8 @@ def test_dict_methods_also_check(store):
 
 def test_windows_backslash_is_a_separator():
     assert key_problem("a\\.git", windows=True)
-    assert key_problem("a\\.git", windows=False) is None  # one POSIX file name
+    if os.sep == "/":
+        assert key_problem("a\\.git", windows=False) is None  # one POSIX file name
 
 
 def test_custom_rules_replace_the_defaults(tmp_path):
