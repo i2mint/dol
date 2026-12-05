@@ -107,7 +107,7 @@ from dol.atomic import (
 from dol.atomic import file_lock, FileLock  # cross-process advisory lock (sidecar file)
 from dol.atomic import LockedAppender  # lock-held appends that follow a replaced file
 from dol.atomic import interrupted_writes  # temps left by killed atomic writes
-from dol.strict_keys import strict_keys  # opt-in check of keys that come from outside
+from dol.key_checks import strict_keys  # opt-in check of keys that come from outside
 from dol.atomic import update_json  # locked read-modify-write of a JSON file
 from dol.atomic import (
     locked_update,

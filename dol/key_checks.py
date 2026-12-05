@@ -1,4 +1,4 @@
-"""Opt-in strict key check for file stores whose keys come from outside.
+"""Opt-in strict key check (``dol.strict_keys``) for file stores whose keys come from outside.
 
 ``Files`` already refuses a key that leaves its root. It still accepts hidden names,
 names shaped like ``atomic_write``'s temp files, empty and ``.`` segments, trailing
@@ -37,9 +37,11 @@ Rule = Callable[..., Optional[str]]
 
 #: Names Windows reserves for devices, with or without an extension.
 WINDOWS_RESERVED = frozenset(
-    {"CON", "PRN", "AUX", "NUL"}
-    | {f"COM{i}" for i in range(1, 10)}
-    | {f"LPT{i}" for i in range(1, 10)}
+    {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
+    | {f"COM{i}" for i in range(0, 10)}
+    | {f"LPT{i}" for i in range(0, 10)}
+    | {f"COM{c}" for c in "¹²³"}
+    | {f"LPT{c}" for c in "¹²³"}
 )
 _WINDOWS_BAD_CHARS = re.compile(r'[<>:"|?*\x00-\x1f]')
 
@@ -54,8 +56,21 @@ def empty_or_dot_segment(segment: str, *, windows: bool = False) -> Optional[str
 
 
 def hidden_name(segment: str, *, windows: bool = False) -> Optional[str]:
-    """Refuse a hidden name: it is writable but invisible to iteration."""
+    """Refuse a hidden name: ``Files`` skips it when iterating (unless ``include_hidden``)."""
     return "hidden name" if segment.startswith(".") else None
+
+
+#: The longest file name most file systems store, in bytes.
+MAX_NAME_BYTES = 255
+
+
+def unstorable_name(segment: str, *, windows: bool = False) -> Optional[str]:
+    """Refuse control characters (including NUL) and names over :data:`MAX_NAME_BYTES`."""
+    if any(ord(c) < 32 or ord(c) == 127 for c in segment):
+        return "control character"
+    if len(segment.encode("utf-8", "surrogatepass")) > MAX_NAME_BYTES:
+        return f"name longer than {MAX_NAME_BYTES} bytes"
+    return None
 
 
 def temp_file_shape(segment: str, *, windows: bool = False) -> Optional[str]:
@@ -80,14 +95,20 @@ def windows_unsafe(segment: str, *, windows: bool = False) -> Optional[str]:
     return None
 
 
-DFLT_RULES = (empty_or_dot_segment, hidden_name, temp_file_shape, windows_unsafe)
+DFLT_RULES = (
+    empty_or_dot_segment,
+    hidden_name,
+    temp_file_shape,
+    unstorable_name,
+    windows_unsafe,
+)
 
 
 def key_problem(
     key: str,
     *,
     rules: Iterable[Rule] = DFLT_RULES,
-    windows: Optional[bool] = None,
+    windows: bool = True,
 ) -> Optional[str]:
     """Why ``key`` is refused, or ``None``. ``key`` is the store's key, relative to its root.
 
@@ -98,7 +119,6 @@ def key_problem(
     """
     if not isinstance(key, str):
         return f"non-string key {key!r}"
-    windows = (os.name == "nt") if windows is None else windows
     seps = {os.sep, "/"} | ({"\\"} if windows else set())
     segments = re.split("[" + re.escape("".join(seps)) + "]", key)
     for segment in segments:
@@ -130,13 +150,16 @@ def strict_keys(
     store,
     *,
     rules: Sequence[Rule] = DFLT_RULES,
-    windows: Optional[bool] = None,
+    windows: bool = True,
 ) -> StrictKeys:
     """Wrap ``store`` so keys are checked before anything is read, written or deleted.
 
     A refused key raises :class:`dol.filesys.KeyValidationError` (a ``KeyError``) from
     ``[]``, ``[]=`` and ``del``, before a file or folder is touched; ``key in store`` is
-    just ``False``. Keys are the store's own (relative to its root): one that starts with a
+    just ``False``, and ``get`` / ``pop(k, default)`` return the default, as for any
+    ``KeyError``. ``windows=True`` (the default) also applies the Windows rules, so a
+    store that is later synced to Windows or SMB stays safe; pass ``windows=False`` to
+    follow POSIX rules only. Keys are the store's own (relative to its root): one that starts with a
     separator has an empty first segment and is refused.
     """
     rules = tuple(rules)
