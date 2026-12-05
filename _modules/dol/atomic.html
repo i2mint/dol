@@ -1254,6 +1254,192 @@
 
 
 <span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># Conditional writes: compare-and-set and create-once</span>
+
+
+<div class="viewcode-block" id="sha256_version">
+<a class="viewcode-back" href="../../_autosummary/dol.atomic.html#dol.atomic.sha256_version">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sha256_version</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The default opaque version of stored bytes: their sha256 hex digest (what</span>
+<span class="sd">    ``dol.content_hash`` gives).</span>
+
+<span class="sd">    &gt;&gt;&gt; sha256_version(b"")[:8]</span>
+<span class="sd">    'e3b0c442'</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="WriteConflict">
+<a class="viewcode-back" href="../../_autosummary/dol.atomic.html#dol.atomic.WriteConflict">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">WriteConflict</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A conditional write found a stored version other than the expected one.</span>
+
+<span class="sd">    ``key`` is the path as the caller gave it, ``expected`` what the writer said it</span>
+<span class="sd">    read (``None``: nothing stored), ``actual`` the version found (``None``: nothing</span>
+<span class="sd">    stored).</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">actual</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">: expected version </span><span class="si">{</span><span class="n">expected</span><span class="si">!r}</span><span class="s2">, found </span><span class="si">{</span><span class="n">actual</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">expected</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">actual</span> <span class="o">=</span> <span class="n">key</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">actual</span></div>
+
+
+
+<div class="viewcode-block" id="KeyConflict">
+<a class="viewcode-back" href="../../_autosummary/dol.atomic.html#dol.atomic.KeyConflict">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">KeyConflict</span><span class="p">(</span><span class="n">WriteConflict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A create-once key already holds different content (``expected`` is ``None``)."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="ne">ValueError</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">: already written with different content"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">expected</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">actual</span> <span class="o">=</span> <span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">actual</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_bytes_or_none</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"bytes | None"</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fp</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">fp</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_as_bytes</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">who</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">_BYTES_LIKE</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">who</span><span class="si">}</span><span class="s2"> takes bytes-like data, not </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: the version of "</span>
+            <span class="s2">"the new content must be computable before it is written"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_conditional_section</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">who</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">lock</span><span class="p">,</span> <span class="n">warn_unlocked</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Hold ``path``'s lock (or the ``lock`` given) for a read-check-write section."""</span>
+    <span class="n">own_lock</span> <span class="o">=</span> <span class="n">lock</span> <span class="ow">is</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">own_lock</span><span class="p">:</span>
+        <span class="n">lock</span> <span class="o">=</span> <span class="n">FileLock</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fsdecode</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">lock</span> <span class="k">as</span> <span class="n">entered</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_held</span><span class="p">(</span><span class="n">entered</span><span class="p">)</span> <span class="ow">and</span> <span class="n">warn_unlocked</span><span class="p">:</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">who</span><span class="si">}</span><span class="s2">: could not lock </span><span class="si">{</span><span class="n">path</span><span class="si">!r}</span><span class="s2">; concurrent writers may "</span>
+                    <span class="s2">"overwrite each other"</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">yield</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">own_lock</span><span class="p">:</span>
+            <span class="n">lock</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="put_if_match">
+<a class="viewcode-back" href="../../_autosummary/dol.atomic.html#dol.atomic.put_if_match">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_if_match</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">,</span>
+    <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">if_match</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">if_none_match</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">version</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">sha256_version</span><span class="p">,</span>
+    <span class="n">lock</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">warn_unlocked</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">fsync</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">perms</span><span class="p">:</span> <span class="s2">"int | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">retry</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">DFLT_RETRY</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write ``data`` to ``path`` only if the stored version is the expected one.</span>
+
+<span class="sd">    :param data: Bytes-like (not an iterable of chunks: its version must be known</span>
+<span class="sd">        before it is written).</span>
+<span class="sd">    :param if_match: The version the writer read (``If-Match``): refused with</span>
+<span class="sd">        :class:`WriteConflict` unless the stored bytes have exactly that version, so a</span>
+<span class="sd">        missing file always conflicts.</span>
+<span class="sd">    :param if_none_match: ``True`` (``If-None-Match: *``): refused unless nothing is</span>
+<span class="sd">        stored. Not together with ``if_match``.</span>
+<span class="sd">    :param version: ``bytes -&gt; version`` of the stored bytes, opaque to callers</span>
+<span class="sd">        (compared with ``==``). Default :func:`sha256_version`. It is computed from a</span>
+<span class="sd">        full read of the stored file, under the lock.</span>
+<span class="sd">    :param lock, warn_unlocked: As for :func:`update_json`: the context manager to</span>
+<span class="sd">        hold (pass ``contextlib.nullcontext()`` inside a section that already holds the</span>
+<span class="sd">        file's lock), and whether to warn when the lock is not held.</span>
+<span class="sd">    :param fsync, perms, retry: As for :func:`atomic_write`.</span>
+
+<span class="sd">    With neither condition the write is unconditional. Returns the new version.</span>
+<span class="sd">    Checked and written under the file's lock with :func:`atomic_write`: safe between</span>
+<span class="sd">    processes on one machine, and only against writers that go through this function,</span>
+<span class="sd">    :func:`update_json` or :func:`file_lock` (a plain write in between is lost). Not</span>
+<span class="sd">    safe across machines over a synced folder.</span>
+
+<span class="sd">    &gt;&gt;&gt; import tempfile</span>
+<span class="sd">    &gt;&gt;&gt; path = os.path.join(tempfile.mkdtemp(), "doc.json")</span>
+<span class="sd">    &gt;&gt;&gt; v1 = put_if_match(path, b"{}", if_none_match=True)</span>
+<span class="sd">    &gt;&gt;&gt; v2 = put_if_match(path, b'{"a": 1}', if_match=v1)</span>
+<span class="sd">    &gt;&gt;&gt; try:</span>
+<span class="sd">    ...     put_if_match(path, b'{"a": 2}', if_match=v1)  # stale</span>
+<span class="sd">    ... except WriteConflict as conflict:</span>
+<span class="sd">    ...     conflict.expected == v1, conflict.actual == v2</span>
+<span class="sd">    (True, True)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">if_match</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">if_none_match</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"if_match and if_none_match are exclusive"</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">_as_bytes</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"put_if_match"</span><span class="p">)</span>
+    <span class="n">new_version</span> <span class="o">=</span> <span class="n">version</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">physical</span> <span class="o">=</span> <span class="n">_physical_path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">_conditional_section</span><span class="p">(</span><span class="n">physical</span><span class="p">,</span> <span class="s2">"put_if_match"</span><span class="p">,</span> <span class="n">lock</span><span class="p">,</span> <span class="n">warn_unlocked</span><span class="p">):</span>
+        <span class="n">stored</span> <span class="o">=</span> <span class="n">_read_bytes_or_none</span><span class="p">(</span><span class="n">physical</span><span class="p">)</span>
+        <span class="n">actual</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">stored</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">version</span><span class="p">(</span><span class="n">stored</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">if_none_match</span> <span class="ow">and</span> <span class="n">stored</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">WriteConflict</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">actual</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">if_match</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">actual</span> <span class="o">!=</span> <span class="n">if_match</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">WriteConflict</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">if_match</span><span class="p">,</span> <span class="n">actual</span><span class="p">)</span>
+        <span class="n">atomic_write</span><span class="p">(</span><span class="n">physical</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">fsync</span><span class="o">=</span><span class="n">fsync</span><span class="p">,</span> <span class="n">perms</span><span class="o">=</span><span class="n">perms</span><span class="p">,</span> <span class="n">retry</span><span class="o">=</span><span class="n">retry</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">new_version</span></div>
+
+
+
+<div class="viewcode-block" id="create_once">
+<a class="viewcode-back" href="../../_autosummary/dol.atomic.html#dol.atomic.create_once">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_once</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">,</span>
+    <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">lock</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">warn_unlocked</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">fsync</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">perms</span><span class="p">:</span> <span class="s2">"int | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">retry</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">DFLT_RETRY</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write ``data`` to ``path`` only if nothing is there; ``True`` when created.</span>
+
+<span class="sd">    An identical second write is a no-op (``False``); different content raises</span>
+<span class="sd">    :class:`KeyConflict` (a :class:`WriteConflict`). Same arguments, locking and scope</span>
+<span class="sd">    as :func:`put_if_match`.</span>
+
+<span class="sd">    &gt;&gt;&gt; import tempfile</span>
+<span class="sd">    &gt;&gt;&gt; path = os.path.join(tempfile.mkdtemp(), "k")</span>
+<span class="sd">    &gt;&gt;&gt; create_once(path, b"x"), create_once(path, b"x")</span>
+<span class="sd">    (True, False)</span>
+<span class="sd">    &gt;&gt;&gt; create_once(path, b"y")</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">      ...</span>
+<span class="sd">    dol.atomic.KeyConflict: ...: already written with different content</span>
+<span class="sd">    """</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">_as_bytes</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"create_once"</span><span class="p">)</span>
+    <span class="n">physical</span> <span class="o">=</span> <span class="n">_physical_path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">_conditional_section</span><span class="p">(</span><span class="n">physical</span><span class="p">,</span> <span class="s2">"create_once"</span><span class="p">,</span> <span class="n">lock</span><span class="p">,</span> <span class="n">warn_unlocked</span><span class="p">):</span>
+        <span class="n">stored</span> <span class="o">=</span> <span class="n">_read_bytes_or_none</span><span class="p">(</span><span class="n">physical</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">stored</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">atomic_write</span><span class="p">(</span><span class="n">physical</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">fsync</span><span class="o">=</span><span class="n">fsync</span><span class="p">,</span> <span class="n">perms</span><span class="o">=</span><span class="n">perms</span><span class="p">,</span> <span class="n">retry</span><span class="o">=</span><span class="n">retry</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="n">stored</span> <span class="o">==</span> <span class="n">data</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">raise</span> <span class="n">KeyConflict</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
 <span class="c1"># update_json: a locked read-modify-write of one JSON file</span>
 
 
@@ -1537,7 +1723,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=5e634a9a"></script>
+</div><script src="../../_static/documentation_options.js?v=f7233efc"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

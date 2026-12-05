@@ -331,22 +331,31 @@ appends under that lock and follows the file when an atomic replace swaps it.</p
 <tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-obj docutils literal notranslate"><span class="pre">atomic_write</span></code></a>(path, data, *[, fsync, perms, ...])</p></td>
 <td><p>Write <code class="docutils literal notranslate"><span class="pre">data</span></code> to <code class="docutils literal notranslate"><span class="pre">path</span></code> atomically (temp file in the same folder, then <code class="docutils literal notranslate"><span class="pre">os.replace</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.file_lock" title="dol.atomic.file_lock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">file_lock</span></code></a>(path, *[, sidecar, poll_interval])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.create_once" title="dol.atomic.create_once"><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_once</span></code></a>(path, data, *[, lock, ...])</p></td>
+<td><p>Write <code class="docutils literal notranslate"><span class="pre">data</span></code> to <code class="docutils literal notranslate"><span class="pre">path</span></code> only if nothing is there; <code class="docutils literal notranslate"><span class="pre">True</span></code> when created.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.file_lock" title="dol.atomic.file_lock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">file_lock</span></code></a>(path, *[, sidecar, poll_interval])</p></td>
 <td><p>Hold an exclusive advisory lock on <code class="docutils literal notranslate"><span class="pre">path</span></code>'s sidecar (see <a class="reference internal" href="#dol.atomic.FileLock" title="dol.atomic.FileLock"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileLock</span></code></a>); yields whether it is held.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.interrupted_writes" title="dol.atomic.interrupted_writes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">interrupted_writes</span></code></a>(folder, *[, pattern, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.interrupted_writes" title="dol.atomic.interrupted_writes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">interrupted_writes</span></code></a>(folder, *[, pattern, ...])</p></td>
 <td><p>The temp files writes killed mid-way left in <code class="docutils literal notranslate"><span class="pre">folder</span></code>: sorted absolute paths (<code class="docutils literal notranslate"><span class="pre">str</span></code>; <code class="docutils literal notranslate"><span class="pre">..</span></code> is not collapsed, so each names the file found) of the regular files (never a symlink or folder) whose name fully matches <code class="docutils literal notranslate"><span class="pre">pattern</span></code> (default: <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a>'s temps; pass another writer's, e.g. <code class="docutils literal notranslate"><span class="pre">r&quot;\.blob-.+\.part&quot;</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.locked_update" title="dol.atomic.locked_update"><code class="xref py py-obj docutils literal notranslate"><span class="pre">locked_update</span></code></a>(store, key, change, *, lock[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.locked_update" title="dol.atomic.locked_update"><code class="xref py py-obj docutils literal notranslate"><span class="pre">locked_update</span></code></a>(store, key, change, *, lock[, ...])</p></td>
 <td><p>Apply <code class="docutils literal notranslate"><span class="pre">change</span></code> to <code class="docutils literal notranslate"><span class="pre">store[key]</span></code> while holding <code class="docutils literal notranslate"><span class="pre">lock</span></code>; return what <code class="docutils literal notranslate"><span class="pre">change</span></code> returned.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.temp_name" title="dol.atomic.temp_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">temp_name</span></code></a>(name)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.put_if_match" title="dol.atomic.put_if_match"><code class="xref py py-obj docutils literal notranslate"><span class="pre">put_if_match</span></code></a>(path, data, *[, if_match, ...])</p></td>
+<td><p>Write <code class="docutils literal notranslate"><span class="pre">data</span></code> to <code class="docutils literal notranslate"><span class="pre">path</span></code> only if the stored version is the expected one.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.sha256_version" title="dol.atomic.sha256_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256_version</span></code></a>(data)</p></td>
+<td><p>The default opaque version of stored bytes: their sha256 hex digest (what <code class="docutils literal notranslate"><span class="pre">dol.content_hash</span></code> gives).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.temp_name" title="dol.atomic.temp_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">temp_name</span></code></a>(name)</p></td>
 <td><p>The name <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a> stages a write to <code class="docutils literal notranslate"><span class="pre">name</span></code> under: a hidden sibling <code class="docutils literal notranslate"><span class="pre">.&lt;name,</span> <span class="pre">clipped</span> <span class="pre">to</span> <span class="pre">100</span> <span class="pre">bytes&gt;.&lt;8</span> <span class="pre">random</span> <span class="pre">hex&gt;.tmp</span></code>, always matched by <a class="reference internal" href="#dol.atomic.TEMP_NAME_PATTERN" title="dol.atomic.TEMP_NAME_PATTERN"><code class="xref py py-data docutils literal notranslate"><span class="pre">TEMP_NAME_PATTERN</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.update_json" title="dol.atomic.update_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_json</span></code></a>(path, change, *[, default, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.update_json" title="dol.atomic.update_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_json</span></code></a>(path, change, *[, default, ...])</p></td>
 <td><p>Apply <code class="docutils literal notranslate"><span class="pre">change</span></code> to the JSON document at <code class="docutils literal notranslate"><span class="pre">path</span></code> under its lock; return what <code class="docutils literal notranslate"><span class="pre">change</span></code> returned.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.write_content_addressed" title="dol.atomic.write_content_addressed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_content_addressed</span></code></a>(folder, data, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.write_content_addressed" title="dol.atomic.write_content_addressed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_content_addressed</span></code></a>(folder, data, *[, ...])</p></td>
 <td><p>Write <code class="docutils literal notranslate"><span class="pre">data</span></code> into <code class="docutils literal notranslate"><span class="pre">folder</span></code> under a name computed from its content; return that name (the file is <code class="docutils literal notranslate"><span class="pre">os.path.join(folder,</span> <span class="pre">name)</span></code>).</p></td>
 </tr>
 </tbody>
@@ -374,6 +383,12 @@ appends under that lock and follows the file when an atomic replace swaps it.</p
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.InvalidJSONError" title="dol.atomic.InvalidJSONError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InvalidJSONError</span></code></a></p></td>
 <td><p>The file <a class="reference internal" href="#dol.atomic.update_json" title="dol.atomic.update_json"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_json()</span></code></a> was asked to update does not hold valid JSON.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.KeyConflict" title="dol.atomic.KeyConflict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KeyConflict</span></code></a>(key[, actual])</p></td>
+<td><p>A create-once key already holds different content (<code class="docutils literal notranslate"><span class="pre">expected</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.WriteConflict" title="dol.atomic.WriteConflict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WriteConflict</span></code></a>(key, expected, actual)</p></td>
+<td><p>A conditional write found a stored version other than the expected one.</p></td>
 </tr>
 </tbody>
 </table>
@@ -441,6 +456,13 @@ folder or a changed working directory are followed, as before; a link retargeted
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">InvalidJSONError</span></span><a class="reference internal" href="../_modules/dol/atomic.html#InvalidJSONError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.InvalidJSONError" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
 <p>The file <a class="reference internal" href="#dol.atomic.update_json" title="dol.atomic.update_json"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_json()</span></code></a> was asked to update does not hold valid JSON.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="dol.atomic.KeyConflict">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">KeyConflict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actual</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#KeyConflict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.KeyConflict" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#dol.atomic.WriteConflict" title="dol.atomic.WriteConflict"><code class="xref py py-class docutils literal notranslate"><span class="pre">WriteConflict</span></code></a></p>
+<p>A create-once key already holds different content (<code class="docutils literal notranslate"><span class="pre">expected</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
 </dd></dl>
 
 <dl class="py class">
@@ -544,6 +566,16 @@ still fails, only ~0.6 s later.</p>
 killed <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a> leaves behind. <code class="docutils literal notranslate"><span class="pre">DOTALL</span></code>: a file name may hold a newline.</p>
 </dd></dl>
 
+<dl class="py exception">
+<dt class="sig sig-object py" id="dol.atomic.WriteConflict">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">WriteConflict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expected</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actual</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#WriteConflict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.WriteConflict" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
+<p>A conditional write found a stored version other than the expected one.</p>
+<p><code class="docutils literal notranslate"><span class="pre">key</span></code> is the path as the caller gave it, <code class="docutils literal notranslate"><span class="pre">expected</span></code> what the writer said it
+read (<code class="docutils literal notranslate"><span class="pre">None</span></code>: nothing stored), <code class="docutils literal notranslate"><span class="pre">actual</span></code> the version found (<code class="docutils literal notranslate"><span class="pre">None</span></code>: nothing
+stored).</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="dol.atomic.atomic_delete">
 <span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">atomic_delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">retry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Retry(on=(),</span> <span class="pre">attempts=7,</span> <span class="pre">backoff_s=0.01)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#atomic_delete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.atomic_delete" title="Link to this definition">¶</a></dt>
@@ -615,6 +647,30 @@ and on Windows within one volume. Hard links to the old file are detached, and i
 <span class="go">(b'xy', ['a'])</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dol.atomic.create_once">
+<span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">create_once</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">lock</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warn_unlocked</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fsync</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">perms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Retry(on=(),</span> <span class="pre">attempts=7,</span> <span class="pre">backoff_s=0.01)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#create_once"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.create_once" title="Link to this definition">¶</a></dt>
+<dd><p>Write <code class="docutils literal notranslate"><span class="pre">data</span></code> to <code class="docutils literal notranslate"><span class="pre">path</span></code> only if nothing is there; <code class="docutils literal notranslate"><span class="pre">True</span></code> when created.</p>
+<p>An identical second write is a no-op (<code class="docutils literal notranslate"><span class="pre">False</span></code>); different content raises
+<a class="reference internal" href="#dol.atomic.KeyConflict" title="dol.atomic.KeyConflict"><code class="xref py py-class docutils literal notranslate"><span class="pre">KeyConflict</span></code></a> (a <a class="reference internal" href="#dol.atomic.WriteConflict" title="dol.atomic.WriteConflict"><code class="xref py py-class docutils literal notranslate"><span class="pre">WriteConflict</span></code></a>). Same arguments, locking and scope
+as <a class="reference internal" href="#dol.atomic.put_if_match" title="dol.atomic.put_if_match"><code class="xref py py-func docutils literal notranslate"><span class="pre">put_if_match()</span></code></a>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(),</span> <span class="s2">"k"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">create_once</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"x"</span><span class="p">),</span> <span class="n">create_once</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"x"</span><span class="p">)</span>
+<span class="go">(True, False)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">create_once</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"y"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="w">  </span><span class="c">...</span>
+<span class="gr">dol.atomic.KeyConflict</span>: <span class="n">...: already written with different content</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -736,6 +792,70 @@ filesystem without locks), so the loss of the guarantee is not silent.</p></li>
 <span class="gr">KeyError</span>: <span class="n">"locked_update: the key must exist (default=None): 'gone'"</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dol.atomic.put_if_match">
+<span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">put_if_match</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">if_match</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">if_none_match</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">sha256_version&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lock</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warn_unlocked</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fsync</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">perms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Retry(on=()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attempts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backoff_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#put_if_match"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.put_if_match" title="Link to this definition">¶</a></dt>
+<dd><p>Write <code class="docutils literal notranslate"><span class="pre">data</span></code> to <code class="docutils literal notranslate"><span class="pre">path</span></code> only if the stored version is the expected one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a></span>) – Bytes-like (not an iterable of chunks: its version must be known
+before it is written).</p></li>
+<li><p><strong>if_match</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – <p>The version the writer read (<code class="docutils literal notranslate"><span class="pre">If-Match</span></code>): refused with
+<a class="reference internal" href="#dol.atomic.WriteConflict" title="dol.atomic.WriteConflict"><code class="xref py py-class docutils literal notranslate"><span class="pre">WriteConflict</span></code></a> unless the stored bytes have exactly that version, so a</p>
+<blockquote>
+<div><p>missing file always conflicts.</p>
+</div></blockquote>
+</p></li>
+<li><p><strong>if_none_match</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">True</span></code> (<code class="docutils literal notranslate"><span class="pre">If-None-Match:</span> <span class="pre">*</span></code>): refused unless nothing is
+stored. Not together with <code class="docutils literal notranslate"><span class="pre">if_match</span></code>.</p></li>
+<li><p><strong>version</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">bytes</span> <span class="pre">-&gt;</span> <span class="pre">version</span></code> of the stored bytes, opaque to callers
+(compared with <code class="docutils literal notranslate"><span class="pre">==</span></code>). Default <a class="reference internal" href="#dol.atomic.sha256_version" title="dol.atomic.sha256_version"><code class="xref py py-func docutils literal notranslate"><span class="pre">sha256_version()</span></code></a>. It is computed from a
+full read of the stored file, under the lock.</p></li>
+<li><p><strong>warn_unlocked</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – As for <a class="reference internal" href="#dol.atomic.update_json" title="dol.atomic.update_json"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_json()</span></code></a>: the context manager to
+hold (pass <code class="docutils literal notranslate"><span class="pre">contextlib.nullcontext()</span></code> inside a section that already holds the
+file’s lock), and whether to warn when the lock is not held.</p></li>
+<li><p><strong>retry</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a></span>) – As for <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+<p>With neither condition the write is unconditional. Returns the new version.
+Checked and written under the file’s lock with <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a>: safe between
+processes on one machine, and only against writers that go through this function,
+<a class="reference internal" href="#dol.atomic.update_json" title="dol.atomic.update_json"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_json()</span></code></a> or <a class="reference internal" href="#dol.atomic.file_lock" title="dol.atomic.file_lock"><code class="xref py py-func docutils literal notranslate"><span class="pre">file_lock()</span></code></a> (a plain write in between is lost). Not
+safe across machines over a synced folder.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(),</span> <span class="s2">"doc.json"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">v1</span> <span class="o">=</span> <span class="n">put_if_match</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="n">if_none_match</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">v2</span> <span class="o">=</span> <span class="n">put_if_match</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'{"a": 1}'</span><span class="p">,</span> <span class="n">if_match</span><span class="o">=</span><span class="n">v1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">put_if_match</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'{"a": 2}'</span><span class="p">,</span> <span class="n">if_match</span><span class="o">=</span><span class="n">v1</span><span class="p">)</span>  <span class="c1"># stale</span>
+<span class="gp">... </span><span class="k">except</span> <span class="n">WriteConflict</span> <span class="k">as</span> <span class="n">conflict</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">conflict</span><span class="o">.</span><span class="n">expected</span> <span class="o">==</span> <span class="n">v1</span><span class="p">,</span> <span class="n">conflict</span><span class="o">.</span><span class="n">actual</span> <span class="o">==</span> <span class="n">v2</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dol.atomic.sha256_version">
+<span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">sha256_version</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#sha256_version"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.sha256_version" title="Link to this definition">¶</a></dt>
+<dd><p>The default opaque version of stored bytes: their sha256 hex digest (what
+<code class="docutils literal notranslate"><span class="pre">dol.content_hash</span></code> gives).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sha256_version</span><span class="p">(</span><span class="sa">b</span><span class="s2">""</span><span class="p">)[:</span><span class="mi">8</span><span class="p">]</span>
+<span class="go">'e3b0c442'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -924,6 +1044,7 @@ usual umask mode.</p></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#dol.atomic.InvalidJSONError"><code class="docutils literal notranslate"><span class="pre">InvalidJSONError</span></code></a></li>
+<li><a class="reference internal" href="#dol.atomic.KeyConflict"><code class="docutils literal notranslate"><span class="pre">KeyConflict</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.LockedAppender"><code class="docutils literal notranslate"><span class="pre">LockedAppender</span></code></a><ul>
 <li><a class="reference internal" href="#dol.atomic.LockedAppender.append"><code class="docutils literal notranslate"><span class="pre">LockedAppender.append()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.LockedAppender.close"><code class="docutils literal notranslate"><span class="pre">LockedAppender.close()</span></code></a></li>
@@ -932,11 +1053,15 @@ usual umask mode.</p></li>
 <li><a class="reference internal" href="#dol.atomic.Retry"><code class="docutils literal notranslate"><span class="pre">Retry</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.SHARING_VIOLATIONS"><code class="docutils literal notranslate"><span class="pre">SHARING_VIOLATIONS</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.TEMP_NAME_PATTERN"><code class="docutils literal notranslate"><span class="pre">TEMP_NAME_PATTERN</span></code></a></li>
+<li><a class="reference internal" href="#dol.atomic.WriteConflict"><code class="docutils literal notranslate"><span class="pre">WriteConflict</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.atomic_delete"><code class="docutils literal notranslate"><span class="pre">atomic_delete()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.atomic_write"><code class="docutils literal notranslate"><span class="pre">atomic_write()</span></code></a></li>
+<li><a class="reference internal" href="#dol.atomic.create_once"><code class="docutils literal notranslate"><span class="pre">create_once()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.file_lock"><code class="docutils literal notranslate"><span class="pre">file_lock()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.interrupted_writes"><code class="docutils literal notranslate"><span class="pre">interrupted_writes()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.locked_update"><code class="docutils literal notranslate"><span class="pre">locked_update()</span></code></a></li>
+<li><a class="reference internal" href="#dol.atomic.put_if_match"><code class="docutils literal notranslate"><span class="pre">put_if_match()</span></code></a></li>
+<li><a class="reference internal" href="#dol.atomic.sha256_version"><code class="docutils literal notranslate"><span class="pre">sha256_version()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.temp_name"><code class="docutils literal notranslate"><span class="pre">temp_name()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.update_json"><code class="docutils literal notranslate"><span class="pre">update_json()</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.write_content_addressed"><code class="docutils literal notranslate"><span class="pre">write_content_addressed()</span></code></a></li>
@@ -951,7 +1076,7 @@ usual umask mode.</p></li>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5e634a9a"></script>
+</div><script src="../_static/documentation_options.js?v=f7233efc"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

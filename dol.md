@@ -1,4 +1,4 @@
-> built 2026-12-05 23:19 UTC from 94cbe79 (master) · dol 0.4.8. Details: build_info.json
+> built 2026-12-05 23:25 UTC from 5841ca9 (master) · dol 0.4.9. Details: build_info.json
 
 # index.html.md
 
@@ -523,9 +523,12 @@ appends under that lock and follows the file when an atomic replace swaps it.
 | [`atomic_delete`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_delete)(path, \*[, retry])                   | Remove the file `path`: `retry(os.unlink, path)`, the delete counterpart of [`atomic_write()`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_write).                                                                                                                                                                                                                        |
 |-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`atomic_write`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_write)(path, data, \*[, fsync, perms, ...])  | Write `data` to `path` atomically (temp file in the same folder, then `os.replace`).                                                                                                                                                                                                                                                                                |
+| [`create_once`](_autosummary/dol.atomic.html.md#dol.atomic.create_once)(path, data, \*[, lock, ...])           | Write `data` to `path` only if nothing is there; `True` when created.                                                                                                                                                                                                                                                                                               |
 | [`file_lock`](_autosummary/dol.atomic.html.md#dol.atomic.file_lock)(path, \*[, sidecar, poll_interval])      | Hold an exclusive advisory lock on `path`'s sidecar (see [`FileLock`](_autosummary/dol.atomic.html.md#dol.atomic.FileLock)); yields whether it is held.                                                                                                                                                                                                                     |
 | [`interrupted_writes`](_autosummary/dol.atomic.html.md#dol.atomic.interrupted_writes)(folder, \*[, pattern, ...])     | The temp files writes killed mid-way left in `folder`: sorted absolute paths (`str`; `..` is not collapsed, so each names the file found) of the regular files (never a symlink or folder) whose name fully matches `pattern` (default: [`atomic_write()`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_write)'s temps; pass another writer's, e.g. `r"\.blob-.+\.part"`). |
 | [`locked_update`](_autosummary/dol.atomic.html.md#dol.atomic.locked_update)(store, key, change, \*, lock[, ...]) | Apply `change` to `store[key]` while holding `lock`; return what `change` returned.                                                                                                                                                                                                                                                                                 |
+| [`put_if_match`](_autosummary/dol.atomic.html.md#dol.atomic.put_if_match)(path, data, \*[, if_match, ...])      | Write `data` to `path` only if the stored version is the expected one.                                                                                                                                                                                                                                                                                              |
+| [`sha256_version`](_autosummary/dol.atomic.html.md#dol.atomic.sha256_version)(data)                               | The default opaque version of stored bytes: their sha256 hex digest (what `dol.content_hash` gives).                                                                                                                                                                                                                                                                |
 | [`temp_name`](_autosummary/dol.atomic.html.md#dol.atomic.temp_name)(name)                                    | The name [`atomic_write()`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_write) stages a write to `name` under: a hidden sibling `.<name, clipped to 100 bytes>.<8 random hex>.tmp`, always matched by [`TEMP_NAME_PATTERN`](_autosummary/dol.atomic.html.md#dol.atomic.TEMP_NAME_PATTERN).                                                                                                 |
 | [`update_json`](_autosummary/dol.atomic.html.md#dol.atomic.update_json)(path, change, \*[, default, ...])      | Apply `change` to the JSON document at `path` under its lock; return what `change` returned.                                                                                                                                                                                                                                                                        |
 | [`write_content_addressed`](_autosummary/dol.atomic.html.md#dol.atomic.write_content_addressed)(folder, data, \*[, ...])   | Write `data` into `folder` under a name computed from its content; return that name (the file is `os.path.join(folder, name)`).                                                                                                                                                                                                                                     |
@@ -539,8 +542,10 @@ appends under that lock and follows the file when an atomic replace swaps it.
 
 ### Exceptions
 
-| [`InvalidJSONError`](_autosummary/dol.atomic.html.md#dol.atomic.InvalidJSONError)   | The file [`update_json()`](_autosummary/dol.atomic.html.md#dol.atomic.update_json) was asked to update does not hold valid JSON.   |
-|---------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
+| [`InvalidJSONError`](_autosummary/dol.atomic.html.md#dol.atomic.InvalidJSONError)                     | The file [`update_json()`](_autosummary/dol.atomic.html.md#dol.atomic.update_json) was asked to update does not hold valid JSON.   |
+|---------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
+| [`KeyConflict`](_autosummary/dol.atomic.html.md#dol.atomic.KeyConflict)(key[, actual])           | A create-once key already holds different content (`expected` is `None`).                                               |
+| [`WriteConflict`](_autosummary/dol.atomic.html.md#dol.atomic.WriteConflict)(key, expected, actual) | A conditional write found a stored version other than the expected one.                                                 |
 
 ### dol.atomic.DFLT_KEEP_HANDLE *= True*
 
@@ -600,6 +605,12 @@ Release the kept handle (not from inside the `with` block).
 Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
 
 The file [`update_json()`](_autosummary/dol.atomic.html.md#dol.atomic.update_json) was asked to update does not hold valid JSON.
+
+### *exception* dol.atomic.KeyConflict(key, actual=None)
+
+Bases: [`WriteConflict`](_autosummary/dol.atomic.html.md#dol.atomic.WriteConflict)
+
+A create-once key already holds different content (`expected` is `None`).
 
 ### *class* dol.atomic.LockedAppender(path, , lock=None, line_end=None, keep_handle=True)
 
@@ -687,6 +698,16 @@ still fails, only ~0.6 s later.
 Matches (`fullmatch`) every name [`temp_name()`](_autosummary/dol.atomic.html.md#dol.atomic.temp_name) makes, and so the temp file a
 killed [`atomic_write()`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_write) leaves behind. `DOTALL`: a file name may hold a newline.
 
+### *exception* dol.atomic.WriteConflict(key, expected, actual)
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+A conditional write found a stored version other than the expected one.
+
+`key` is the path as the caller gave it, `expected` what the writer said it
+read (`None`: nothing stored), `actual` the version found (`None`: nothing
+stored).
+
 ### dol.atomic.atomic_delete(path, , retry=Retry(on=(), attempts=7, backoff_s=0.01))
 
 Remove the file `path`: `retry(os.unlink, path)`, the delete counterpart
@@ -752,6 +773,28 @@ RuntimeError: producer died
 >>> open(os.path.join(d, "a"), "rb").read(), os.listdir(d)  # old content, no litter
 (b'xy', ['a'])
 ```
+
+### dol.atomic.create_once(path, data, , lock=None, warn_unlocked=True, fsync=False, perms=None, retry=Retry(on=(), attempts=7, backoff_s=0.01))
+
+Write `data` to `path` only if nothing is there; `True` when created.
+
+An identical second write is a no-op (`False`); different content raises
+[`KeyConflict`](_autosummary/dol.atomic.html.md#dol.atomic.KeyConflict) (a [`WriteConflict`](_autosummary/dol.atomic.html.md#dol.atomic.WriteConflict)). Same arguments, locking and scope
+as [`put_if_match()`](_autosummary/dol.atomic.html.md#dol.atomic.put_if_match).
+
+```pycon
+>>> import tempfile
+>>> path = os.path.join(tempfile.mkdtemp(), "k")
+>>> create_once(path, b"x"), create_once(path, b"x")
+(True, False)
+>>> create_once(path, b"y")
+Traceback (most recent call last):
+  ...
+dol.atomic.KeyConflict: ...: already written with different content
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 ### dol.atomic.file_lock(path, , sidecar='.lock', poll_interval=0.001)
 
@@ -866,6 +909,61 @@ Traceback (most recent call last):
 ...
 KeyError: "locked_update: the key must exist (default=None): 'gone'"
 ```
+
+### dol.atomic.put_if_match(path, data, \*, if_match=None, if_none_match=False, version=<function sha256_version>, lock=None, warn_unlocked=True, fsync=False, perms=None, retry=Retry(on=(), attempts=7, backoff_s=0.01))
+
+Write `data` to `path` only if the stored version is the expected one.
+
+* **Parameters:**
+  * **data** ([`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)) – Bytes-like (not an iterable of chunks: its version must be known
+    before it is written).
+  * **if_match** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – 
+
+    The version the writer read (`If-Match`): refused with
+    [`WriteConflict`](_autosummary/dol.atomic.html.md#dol.atomic.WriteConflict) unless the stored bytes have exactly that version, so a
+    > missing file always conflicts.
+  * **if_none_match** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – `True` (`If-None-Match: *`): refused unless nothing is
+    stored. Not together with `if_match`.
+  * **version** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)) – `bytes -> version` of the stored bytes, opaque to callers
+    (compared with `==`). Default [`sha256_version()`](_autosummary/dol.atomic.html.md#dol.atomic.sha256_version). It is computed from a
+    full read of the stored file, under the lock.
+  * **warn_unlocked** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – As for [`update_json()`](_autosummary/dol.atomic.html.md#dol.atomic.update_json): the context manager to
+    hold (pass `contextlib.nullcontext()` inside a section that already holds the
+    file’s lock), and whether to warn when the lock is not held.
+  * **retry** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)) – As for [`atomic_write()`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_write).
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+With neither condition the write is unconditional. Returns the new version.
+Checked and written under the file’s lock with [`atomic_write()`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_write): safe between
+processes on one machine, and only against writers that go through this function,
+[`update_json()`](_autosummary/dol.atomic.html.md#dol.atomic.update_json) or [`file_lock()`](_autosummary/dol.atomic.html.md#dol.atomic.file_lock) (a plain write in between is lost). Not
+safe across machines over a synced folder.
+
+```pycon
+>>> import tempfile
+>>> path = os.path.join(tempfile.mkdtemp(), "doc.json")
+>>> v1 = put_if_match(path, b"{}", if_none_match=True)
+>>> v2 = put_if_match(path, b'{"a": 1}', if_match=v1)
+>>> try:
+...     put_if_match(path, b'{"a": 2}', if_match=v1)  # stale
+... except WriteConflict as conflict:
+...     conflict.expected == v1, conflict.actual == v2
+(True, True)
+```
+
+### dol.atomic.sha256_version(data)
+
+The default opaque version of stored bytes: their sha256 hex digest (what
+`dol.content_hash` gives).
+
+```pycon
+>>> sha256_version(b"")[:8]
+'e3b0c442'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### dol.atomic.temp_name(name)
 
@@ -18375,7 +18473,7 @@ See `zip_compress` for usage examples.
 
 # About this build
 
-This documentation was built on **2026-12-05 23:19 UTC** from commit <a href="https://github.com/i2mint/dol/commit/94cbe7905daa2ba7dfc1185bba58503c3c43e153"><code>94cbe79</code></a> on branch <code>master</code>, for **dol 0.4.8** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 23:25 UTC** from commit <a href="https://github.com/i2mint/dol/commit/5841ca9c546e3d094f055837a038847d3f346b5c"><code>5841ca9</code></a> on branch <code>master</code>, for **dol 0.4.9** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -18384,9 +18482,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                   |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/dol/commit/94cbe7905daa2ba7dfc1185bba58503c3c43e153"><code>94cbe7905daa2ba7dfc1185bba58503c3c43e153</code></a> |
+| Commit              | <a href="https://github.com/i2mint/dol/commit/5841ca9c546e3d094f055837a038847d3f346b5c"><code>5841ca9c546e3d094f055837a038847d3f346b5c</code></a> |
 | Branch              | <code>master</code>                                                                                                                               |
-| Tags at this commit | <code>0.4.8</code>                                                                                                                                |
+| Tags at this commit | <code>0.4.9</code>                                                                                                                                |
 | Working tree        | clean                                                                                                                                             |
 | Remote              | <code>https://github.com/i2mint/dol</code>                                                                                                        |
 
@@ -18395,9 +18493,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/dol</code>                                                                    |
-| Run          | <a href="https://github.com/i2mint/dol/actions/runs/47581544502">47581544502</a>           |
+| Run          | <a href="https://github.com/i2mint/dol/actions/runs/47582197365">47582197365</a>           |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>4b06a9a4538f48a2757ef723ca6597a6a0a2c229</code> (in the history of the built commit) |
+| Event commit | <code>434de017eadab5ee702cd22762eea9070490418c</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -18422,13 +18520,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/dol/0.4.8/">0.4.8</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/dol/0.4.9/">0.4.9</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 94cbe7905daa2ba7dfc1185bba58503c3c43e153
+git checkout 5841ca9c546e3d094f055837a038847d3f346b5c
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
