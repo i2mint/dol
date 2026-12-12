@@ -1,6 +1,6 @@
 # dol — AI Agent Guide
 
-`dol` is a pure-Python (no dependencies) toolkit for wrapping any storage backend (files, S3, databases, dicts) behind a uniform dict-like interface. Version 0.3.38. Python ≥ 3.10.
+`dol` is a pure-Python (no dependencies) toolkit for wrapping any storage backend (files, S3, databases, dicts) behind a uniform dict-like interface. Python ≥ 3.10.
 
 For a comprehensive agent-readable API reference, see [llms-full.txt](llms-full.txt).
 For a quick orientation, see [llms.txt](llms.txt).
@@ -32,11 +32,11 @@ For a quick orientation, see [llms.txt](llms.txt).
 The fundamental operation is **wrapping a backend with transforms**:
 
 ```python
-from dol import wrap_kvs, Files
+from dol import wrap_kvs, TextFiles
 import json
 
-# Add JSON serialization to a file store
-JsonFileStore = wrap_kvs(Files, value_decoder=json.loads, value_encoder=json.dumps)
+# Add JSON serialization to a store of text files (`Files` holds bytes, and json.dumps gives str)
+JsonFileStore = wrap_kvs(TextFiles, value_decoder=json.loads, value_encoder=json.dumps)
 
 # Or wrap an instance
 s = wrap_kvs(dict(), key_encoder=lambda k: k.upper(), key_decoder=str.lower)
@@ -66,6 +66,7 @@ s = wrap_kvs(dict(), key_encoder=lambda k: k.upper(), key_decoder=str.lower)
 ### Option 1: `wrap_kvs` (preferred for most cases)
 
 ```python
+import json
 from dol import wrap_kvs
 
 MyStore = wrap_kvs(
@@ -173,7 +174,8 @@ fast = cache_vals(slow_store)
 
 
 # Persist function results across sessions
-@store_cached(JsonFiles("/cache"))
+# the key function maps the call's arguments to a (string) key
+@store_cached(JsonFiles("/cache"), lambda x, y: f"{x}_{y}")
 def compute(x, y):
     return slow_computation(x, y)
 ```
@@ -185,15 +187,16 @@ def compute(x, y):
 Always prototype with `dict` as the backend:
 
 ```python
+import json
+from dol import wrap_kvs, TextFiles
+
 # 1. Test logic with dict
 s = wrap_kvs(dict(), value_decoder=json.loads, value_encoder=json.dumps)
 s["key"] = {"a": 1}
 assert s["key"] == {"a": 1}
 
 # 2. Swap to real backend
-from dol import Files
-
-s = wrap_kvs(Files("/data"), value_decoder=json.loads, value_encoder=json.dumps)
+s = wrap_kvs(TextFiles("/data"), value_decoder=json.loads, value_encoder=json.dumps)
 ```
 
 Run tests: a bare `pytest` (from the repo root) runs exactly what CI runs — the
