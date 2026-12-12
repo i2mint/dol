@@ -232,9 +232,9 @@ def test_conflict_raised_in_a_worker_process_reaches_the_parent(path):
     assert conflict.value.key == path
 
 
-def test_pickling_keeps_notes():
+def test_pickling_keeps_extra_attributes():
     import pickle
 
     error = WriteConflict("k", "v1", "v2")
-    error.add_note("while saving")
-    assert pickle.loads(pickle.dumps(error)).__notes__ == ["while saving"]
+    error.context = "while saving"
+    assert pickle.loads(pickle.dumps(error)).context == "while saving"
