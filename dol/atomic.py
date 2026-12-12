@@ -970,6 +970,12 @@ class WriteConflict(ValueError):
         super().__init__(f"{key}: expected version {expected!r}, found {actual!r}")
         self.key, self.expected, self.actual = key, expected, actual
 
+    def __reduce__(self):
+        # ``args`` holds the message, not the constructor's arguments, so the default
+        # reduce could not rebuild the exception in another process (a conflict
+        # raised in a worker became ``BrokenProcessPool`` in the parent).
+        return (type(self), (self.key, self.expected, self.actual))
+
 
 class KeyConflict(WriteConflict):
     """A create-once key already holds different content (``expected`` is ``None``)."""
@@ -977,6 +983,9 @@ class KeyConflict(WriteConflict):
     def __init__(self, key, actual=None):
         ValueError.__init__(self, f"{key}: already written with different content")
         self.key, self.expected, self.actual = key, None, actual
+
+    def __reduce__(self):
+        return (type(self), (self.key, self.actual))
 
 
 def _read_bytes_or_none(path: str) -> "bytes | None":

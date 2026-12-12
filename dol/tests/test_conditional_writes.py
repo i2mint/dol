@@ -64,7 +64,9 @@ def test_chunk_iterables_are_refused_before_anything_is_written(path):
 
 
 def test_errors_are_value_errors_and_key_conflict_is_a_write_conflict(path):
-    assert issubclass(WriteConflict, ValueError) and issubclass(KeyConflict, WriteConflict)
+    assert issubclass(WriteConflict, ValueError) and issubclass(
+        KeyConflict, WriteConflict
+    )
 
 
 def test_unlocked_section_warns(path):
@@ -199,3 +201,32 @@ def test_create_once_race_has_one_winner(path):
     [t.join() for t in threads]
     assert results.count(True) == 1 and results.count(False) == 0
     assert results.count("conflict") == 7
+
+
+def _conflicting_write(path):
+    """Runs in a worker process: a create-once write that finds the key taken."""
+    put_if_match(path, b"1", if_none_match=True)
+    put_if_match(path, b"2", if_none_match=True)
+
+
+def test_conflicts_survive_pickling(path):
+    import pickle
+
+    for error in (WriteConflict("k", "v1", "v2"), KeyConflict("k", "v2")):
+        copy = pickle.loads(pickle.dumps(error))
+        assert type(copy) is type(error)
+        assert (copy.key, copy.expected, copy.actual) == (
+            error.key,
+            error.expected,
+            error.actual,
+        )
+        assert str(copy) == str(error)
+
+
+def test_conflict_raised_in_a_worker_process_reaches_the_parent(path):
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(max_workers=1) as pool:
+        with pytest.raises(WriteConflict) as conflict:
+            pool.submit(_conflicting_write, path).result()
+    assert conflict.value.key == path
