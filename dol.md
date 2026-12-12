@@ -1,4 +1,4 @@
-> built 2026-12-12 10:52 UTC from 369c9a8 (master) · dol 0.4.10. Details: build_info.json
+> built 2026-12-12 11:19 UTC from ecdddb0 (master) · dol 0.4.11. Details: build_info.json
 
 # index.html.md
 
@@ -158,9 +158,9 @@ create more robust and flexible code as far as data operations are concerned.
 
 ## A list various packages that use dol
 
-`py2store` provides tools to create the dict-like interface to data you need.
+`dol` provides tools to create the dict-like interface to data you need.
 If you want to just use existing interfaces, build on it, or find examples of how to make such
-interfaces, check out the ever-growing list of `py2store`-using projects:
+interfaces, check out the ever-growing list of `dol`-using projects:
 
 - [mongodol](https://github.com/i2mint/mongodol): For MongoDB
 - [tabled](https://github.com/i2mint/tabled): Data as `pandas.DataFrame` from various sources
@@ -176,9 +176,7 @@ interfaces, check out the ever-growing list of `py2store`-using projects:
 Just for fun projects:
 
 - [cult](https://github.com/thorwhalen/cult): Religious texts search engine. 18mn application of `grub`.
-- [laugh](https://github.com/thorwhalen/laugh): A (py2store-based) joke finder.
-
-# Caching
+- [laugh](https://github.com/thorwhalen/laugh): A joke finder.
 
 # Use cases
 
@@ -186,16 +184,16 @@ Just for fun projects:
 
 How many times did someone share some data with you in the form of a zip of some nested folders
 whose structure and naming choices are fascinatingly obscure? And how much time do you then spend to write code
-to interface with that freak of nature? Well, one of the intents of py2store is to make that easier to do.
+to interface with that freak of nature? Well, one of the intents of dol is to make that easier to do.
 You still need to understand the structure of the data store and how to deserialize these datas into python
 objects you can manipulate. But with the proper tool, you shouldn’t have to do much more than that.
 
 ## Changing where and how things are stored
 
 Ever have to switch where you persist things (say from file system to S3), or change the way key into your data,
-or the way that data is serialized? If you use py2store tools to separate the different storage concerns,
+or the way that data is serialized? If you use dol tools to separate the different storage concerns,
 it’ll be quite easy to change, since change will be localized. And if you’re dealing with code that was already
-written, with concerns all mixed up, py2store should still be able to help since you’ll be able to
+written, with concerns all mixed up, dol should still be able to help since you’ll be able to
 more easily give the new system a facade that makes it look like the old one.
 
 All of this can also be applied to data bases as well, in-so-far as the CRUD operations you’re using
@@ -213,7 +211,7 @@ Now it’s not a long term solution: If we’re really going to be using the new
 should learn it. But when you just got to get stuff done, having a familiar facade to something new
 is a life saver.
 
-py2store would like to make it easier for you roll out an adapter to be able to talk
+dol would like to make it easier for you roll out an adapter to be able to talk
 to the new system in the way **you** are familiar with.
 
 ## Thinking about storage later, if ever
@@ -226,7 +224,7 @@ Often though, the time is later, if ever. Few proof of concepts and MVPs ever ma
 So instead, I’d like to just get on with the business logic and write my program.
 So what I need is an easy way to get some minimal storage functionality.
 But when the time comes to optimize, I shouldn’t have to change my code, but instead just change the way my
-DAO does things. What I need is py2store.
+DAO does things. What I need is dol.
 
 ## Remove data access entropy
 
@@ -236,7 +234,7 @@ Data is needed in many different contexts, which comes with its own natural data
 
 In between both: A entropic mess of ad-hoc connections and annoying time-consuming and error prone boilerplate.
 
-`py2store` (and it’s now many extensions) is there to mitigate this.
+`dol` (and it’s now many extensions) is there to mitigate this.
 
 The design gods say SOC, DRY, SOLID\* and such. That’s good design, yes. But it can take more work to achieve these principles.
 We’d like to make it *easier* to do it right than do it wrong.
@@ -254,9 +252,9 @@ We need to determine what are the most common operations we want to do on data, 
 
 Looking at this, we see that the base operations for complex data systems such as data bases and file systems overlap significantly with the base operations on python (or any programming language) objects.
 
-So we’ll reflect this in our choice of a common “language” for these operations. For examples, once projected to a `py2store` object, iterating over the contents of a data base, or over files, or over the elements of a python (iterable) object should look the same, in code. Achieving this, we achieve SOC, but also set ourselves up for tooling that can assume this consistency, therefore be DRY, and many of the SOLID principles of design.
+So we’ll reflect this in our choice of a common “language” for these operations. For examples, once projected to a `dol` object, iterating over the contents of a data base, or over files, or over the elements of a python (iterable) object should look the same, in code. Achieving this, we achieve SOC, but also set ourselves up for tooling that can assume this consistency, therefore be DRY, and many of the SOLID principles of design.
 
-Also mentionable: So far, `py2store` core tools are all pure python – no dependencies on anything else.
+Also mentionable: So far, `dol` core tools are all pure python – no dependencies on anything else.
 
 Now, when you want to specialize a store (say talk to data bases, web services, acquire special formats (audio, etc.)), then you’ll need to pull in a few helpful packages. But the core tooling is pure.
 
@@ -18473,7 +18471,7 @@ See `zip_compress` for usage examples.
 
 # About this build
 
-This documentation was built on **2026-12-12 10:52 UTC** from commit <a href="https://github.com/i2mint/dol/commit/369c9a8acb4e40c13ab716f97759b7588f39d01d"><code>369c9a8</code></a> on branch <code>master</code>, for **dol 0.4.10** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-12 11:19 UTC** from commit <a href="https://github.com/i2mint/dol/commit/ecdddb0f6fe15505ed70d7daba09e69e17e9f348"><code>ecdddb0</code></a> on branch <code>master</code>, for **dol 0.4.11** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -18482,9 +18480,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                   |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/dol/commit/369c9a8acb4e40c13ab716f97759b7588f39d01d"><code>369c9a8acb4e40c13ab716f97759b7588f39d01d</code></a> |
+| Commit              | <a href="https://github.com/i2mint/dol/commit/ecdddb0f6fe15505ed70d7daba09e69e17e9f348"><code>ecdddb0f6fe15505ed70d7daba09e69e17e9f348</code></a> |
 | Branch              | <code>master</code>                                                                                                                               |
-| Tags at this commit | <code>0.4.10</code>                                                                                                                               |
+| Tags at this commit | <code>0.4.11</code>                                                                                                                               |
 | Working tree        | clean                                                                                                                                             |
 | Remote              | <code>https://github.com/i2mint/dol</code>                                                                                                        |
 
@@ -18493,9 +18491,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/dol</code>                                                                    |
-| Run          | <a href="https://github.com/i2mint/dol/actions/runs/48965323091">48965323091</a>           |
+| Run          | <a href="https://github.com/i2mint/dol/actions/runs/48967757016">48967757016</a>           |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>91aa4ea677e30486fd4f77f642593367a2e57dc1</code> (in the history of the built commit) |
+| Event commit | <code>9b0e3f72b98b9af231ebfcab57392c3a2d6eec26</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -18520,13 +18518,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/dol/0.4.10/">0.4.10</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/dol/0.4.11/">0.4.11</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 369c9a8acb4e40c13ab716f97759b7588f39d01d
+git checkout ecdddb0f6fe15505ed70d7daba09e69e17e9f348
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

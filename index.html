@@ -422,9 +422,9 @@ create more robust and flexible code as far as data operations are concerned.</p
 </section>
 <section id="a-list-various-packages-that-use-dol">
 <h2>A list various packages that use dol<a class="headerlink" href="#a-list-various-packages-that-use-dol" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">py2store</span></code> provides tools to create the dict-like interface to data you need.
+<p><code class="docutils literal notranslate"><span class="pre">dol</span></code> provides tools to create the dict-like interface to data you need.
 If you want to just use existing interfaces, build on it, or find examples of how to make such
-interfaces, check out the ever-growing list of <code class="docutils literal notranslate"><span class="pre">py2store</span></code>-using projects:</p>
+interfaces, check out the ever-growing list of <code class="docutils literal notranslate"><span class="pre">dol</span></code>-using projects:</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://github.com/i2mint/mongodol">mongodol</a>: For MongoDB</p></li>
 <li><p><a class="reference external" href="https://github.com/i2mint/tabled">tabled</a>: Data as <code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code> from various sources</p></li>
@@ -440,12 +440,9 @@ interfaces, check out the ever-growing list of <code class="docutils literal not
 <p>Just for fun projects:</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://github.com/thorwhalen/cult">cult</a>: Religious texts search engine. 18mn application of <code class="docutils literal notranslate"><span class="pre">grub</span></code>.</p></li>
-<li><p><a class="reference external" href="https://github.com/thorwhalen/laugh">laugh</a>: A (py2store-based) joke finder.</p></li>
+<li><p><a class="reference external" href="https://github.com/thorwhalen/laugh">laugh</a>: A joke finder.</p></li>
 </ul>
 </section>
-</section>
-<section id="caching">
-<h1>Caching<a class="headerlink" href="#caching" title="Link to this heading">¶</a></h1>
 </section>
 <section id="use-cases">
 <h1>Use cases<a class="headerlink" href="#use-cases" title="Link to this heading">¶</a></h1>
@@ -453,16 +450,16 @@ interfaces, check out the ever-growing list of <code class="docutils literal not
 <h2>Interfacing reads<a class="headerlink" href="#interfacing-reads" title="Link to this heading">¶</a></h2>
 <p>How many times did someone share some data with you in the form of a zip of some nested folders
 whose structure and naming choices are fascinatingly obscure? And how much time do you then spend to write code
-to interface with that freak of nature? Well, one of the intents of py2store is to make that easier to do.
+to interface with that freak of nature? Well, one of the intents of dol is to make that easier to do.
 You still need to understand the structure of the data store and how to deserialize these datas into python
 objects you can manipulate. But with the proper tool, you shouldn’t have to do much more than that.</p>
 </section>
 <section id="changing-where-and-how-things-are-stored">
 <h2>Changing where and how things are stored<a class="headerlink" href="#changing-where-and-how-things-are-stored" title="Link to this heading">¶</a></h2>
 <p>Ever have to switch where you persist things (say from file system to S3), or change the way key into your data,
-or the way that data is serialized? If you use py2store tools to separate the different storage concerns,
+or the way that data is serialized? If you use dol tools to separate the different storage concerns,
 it’ll be quite easy to change, since change will be localized. And if you’re dealing with code that was already
-written, with concerns all mixed up, py2store should still be able to help since you’ll be able to
+written, with concerns all mixed up, dol should still be able to help since you’ll be able to
 more easily give the new system a facade that makes it look like the old one.</p>
 <p>All of this can also be applied to data bases as well, in-so-far as the CRUD operations you’re using
 are covered by the base methods.</p>
@@ -477,7 +474,7 @@ Talking to SQL as if it were mongo (or visa versa). Talking to S3 as if it were 
 Now it’s not a long term solution: If we’re really going to be using the new system intensively, we
 should learn it. But when you just got to get stuff done, having a familiar facade to something new
 is a life saver.</p>
-<p>py2store would like to make it easier for you roll out an adapter to be able to talk
+<p>dol would like to make it easier for you roll out an adapter to be able to talk
 to the new system in the way <strong>you</strong> are familiar with.</p>
 </section>
 <section id="thinking-about-storage-later-if-ever">
@@ -489,14 +486,14 @@ Often though, the time is later, if ever. Few proof of concepts and MVPs ever ma
 <p>So instead, I’d like to just get on with the business logic and write my program.
 So what I need is an easy way to get some minimal storage functionality.
 But when the time comes to optimize, I shouldn’t have to change my code, but instead just change the way my
-DAO does things. What I need is py2store.</p>
+DAO does things. What I need is dol.</p>
 </section>
 <section id="remove-data-access-entropy">
 <h2>Remove data access entropy<a class="headerlink" href="#remove-data-access-entropy" title="Link to this heading">¶</a></h2>
 <p>Data comes from many different sources, organization, and formats.</p>
 <p>Data is needed in many different contexts, which comes with its own natural data organization and formats.</p>
 <p>In between both: A entropic mess of ad-hoc connections and annoying time-consuming and error prone boilerplate.</p>
-<p><code class="docutils literal notranslate"><span class="pre">py2store</span></code> (and it’s now many extensions) is there to mitigate this.</p>
+<p><code class="docutils literal notranslate"><span class="pre">dol</span></code> (and it’s now many extensions) is there to mitigate this.</p>
 <p>The design gods say SOC, DRY, SOLID* and such. That’s good design, yes. But it can take more work to achieve these principles.
 We’d like to make it <em>easier</em> to do it right than do it wrong.</p>
 <p><em>(*) Separation (Of) Concerns, Don’t Repeat Yourself, https://en.wikipedia.org/wiki/SOLID))</em></p>
@@ -510,8 +507,8 @@ We’d like to make it <em>easier</em> to do it right than do it wrong.</p>
 …</p></li>
 </ul>
 <p>Looking at this, we see that the base operations for complex data systems such as data bases and file systems overlap significantly with the base operations on python (or any programming language) objects.</p>
-<p>So we’ll reflect this in our choice of a common “language” for these operations. For examples, once projected to a <code class="docutils literal notranslate"><span class="pre">py2store</span></code> object, iterating over the contents of a data base, or over files, or over the elements of a python (iterable) object should look the same, in code. Achieving this, we achieve SOC, but also set ourselves up for tooling that can assume this consistency, therefore be DRY, and many of the SOLID principles of design.</p>
-<p>Also mentionable: So far, <code class="docutils literal notranslate"><span class="pre">py2store</span></code> core tools are all pure python – no dependencies on anything else.</p>
+<p>So we’ll reflect this in our choice of a common “language” for these operations. For examples, once projected to a <code class="docutils literal notranslate"><span class="pre">dol</span></code> object, iterating over the contents of a data base, or over files, or over the elements of a python (iterable) object should look the same, in code. Achieving this, we achieve SOC, but also set ourselves up for tooling that can assume this consistency, therefore be DRY, and many of the SOLID principles of design.</p>
+<p>Also mentionable: So far, <code class="docutils literal notranslate"><span class="pre">dol</span></code> core tools are all pure python – no dependencies on anything else.</p>
 <p>Now, when you want to specialize a store (say talk to data bases, web services, acquire special formats (audio, etc.)), then you’ll need to pull in a few helpful packages. But the core tooling is pure.</p>
 </section>
 </section>
@@ -660,7 +657,7 @@ functionalities that use <code class="docutils literal notranslate"><span class=
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-12 10:52 UTC from <a href="https://github.com/i2mint/dol/commit/369c9a8acb4e40c13ab716f97759b7588f39d01d">369c9a8</a> (master) · dol 0.4.10 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-12 11:19 UTC from <a href="https://github.com/i2mint/dol/commit/ecdddb0f6fe15505ed70d7daba09e69e17e9f348">ecdddb0</a> (master) · dol 0.4.11 · <a href="about-this-build.html">about this build</a></p>
         </article>
       </div>
       <footer>
@@ -711,7 +708,6 @@ functionalities that use <code class="docutils literal notranslate"><span class=
 <li><a class="reference internal" href="#a-list-various-packages-that-use-dol">A list various packages that use dol</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#caching">Caching</a></li>
 <li><a class="reference internal" href="#use-cases">Use cases</a><ul>
 <li><a class="reference internal" href="#interfacing-reads">Interfacing reads</a></li>
 <li><a class="reference internal" href="#changing-where-and-how-things-are-stored">Changing where and how things are stored</a></li>
@@ -741,7 +737,7 @@ functionalities that use <code class="docutils literal notranslate"><span class=
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=579c1cb1"></script>
+</div><script src="_static/documentation_options.js?v=fedc68d7"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
