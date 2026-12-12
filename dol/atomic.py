@@ -974,7 +974,7 @@ class WriteConflict(ValueError):
         # ``args`` holds the message, not the constructor's arguments, so the default
         # reduce could not rebuild the exception in another process (a conflict
         # raised in a worker became ``BrokenProcessPool`` in the parent).
-        return (type(self), (self.key, self.expected, self.actual))
+        return (type(self), (self.key, self.expected, self.actual), self.__dict__)
 
 
 class KeyConflict(WriteConflict):
@@ -985,7 +985,7 @@ class KeyConflict(WriteConflict):
         self.key, self.expected, self.actual = key, None, actual
 
     def __reduce__(self):
-        return (type(self), (self.key, self.actual))
+        return (type(self), (self.key, self.actual), self.__dict__)
 
 
 def _read_bytes_or_none(path: str) -> "bytes | None":

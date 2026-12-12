@@ -230,3 +230,11 @@ def test_conflict_raised_in_a_worker_process_reaches_the_parent(path):
         with pytest.raises(WriteConflict) as conflict:
             pool.submit(_conflicting_write, path).result()
     assert conflict.value.key == path
+
+
+def test_pickling_keeps_notes():
+    import pickle
+
+    error = WriteConflict("k", "v1", "v2")
+    error.add_note("while saving")
+    assert pickle.loads(pickle.dumps(error)).__notes__ == ["while saving"]
