@@ -168,7 +168,7 @@ interfaces, check out the ever-growing list of `dol`-using projects:
 
 Just for fun projects:
 - [cult](https://github.com/thorwhalen/cult): Religious texts search engine. 18mn application of `grub`.
-- [laugh](https://github.com/thorwhalen/laugh): A (dol-based) joke finder.
+- [laugh](https://github.com/thorwhalen/laugh): A joke finder.
 
 
 

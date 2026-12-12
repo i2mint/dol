@@ -459,7 +459,7 @@ fast_store['key']   # returns from cache
 ### store_cached
 
 ```python
-def store_cached(store, key_func=None) -> Callable:
+def store_cached(store, key_func) -> Callable:
 ```
 
 Decorator to memoize a function using a dol store as memory.
@@ -467,7 +467,8 @@ Decorator to memoize a function using a dol store as memory.
 ```python
 from dol import store_cached, PickleFiles
 
-@store_cached(PickleFiles('/path/to/cache'))
+# key_func maps the call's arguments to a (string) key
+@store_cached(PickleFiles('/path/to/cache'), lambda x, y: f'{x}_{y}')
 def expensive_computation(x, y):
     return very_slow_compute(x, y)
 
@@ -696,7 +697,7 @@ store['notes.txt'] = 'Hello'   # writes to /data/alice/notes.txt
 ```python
 from dol import store_cached, JsonFiles
 
-@store_cached(JsonFiles('/path/to/cache'))
+@store_cached(JsonFiles('/path/to/cache'), lambda url: url.replace('/', '_'))
 def fetch_data(url):
     import urllib.request
     return json.loads(urllib.request.urlopen(url).read())
@@ -714,6 +715,9 @@ json_store = filt_iter(Files('/data'), filt=lambda k: k.endswith('.json'))
 ### Pattern 5: Test with dict, deploy with files
 
 ```python
+import json
+from dol import wrap_kvs
+
 def make_store(backend=None):
     if backend is None:
         backend = {}   # use dict for testing
@@ -727,8 +731,8 @@ def make_store(backend=None):
 s = make_store()
 
 # In production:
-from dol import Files
-s = make_store(Files('/data'))
+from dol import TextFiles  # text, because json.dumps gives str
+s = make_store(TextFiles('/data'))
 ```
 
 ### Pattern 6: Copy data between backends

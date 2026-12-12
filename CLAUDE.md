@@ -66,6 +66,7 @@ s = wrap_kvs(dict(), key_encoder=lambda k: k.upper(), key_decoder=str.lower)
 ### Option 1: `wrap_kvs` (preferred for most cases)
 
 ```python
+import json
 from dol import wrap_kvs
 
 MyStore = wrap_kvs(
@@ -173,7 +174,8 @@ fast = cache_vals(slow_store)
 
 
 # Persist function results across sessions
-@store_cached(JsonFiles("/cache"))
+# the key function maps the call's arguments to a (string) key
+@store_cached(JsonFiles("/cache"), lambda x, y: f"{x}_{y}")
 def compute(x, y):
     return slow_computation(x, y)
 ```
@@ -185,14 +187,15 @@ def compute(x, y):
 Always prototype with `dict` as the backend:
 
 ```python
+import json
+from dol import wrap_kvs, TextFiles
+
 # 1. Test logic with dict
 s = wrap_kvs(dict(), value_decoder=json.loads, value_encoder=json.dumps)
 s["key"] = {"a": 1}
 assert s["key"] == {"a": 1}
 
 # 2. Swap to real backend
-from dol import TextFiles
-
 s = wrap_kvs(TextFiles("/data"), value_decoder=json.loads, value_encoder=json.dumps)
 ```
 
