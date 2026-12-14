@@ -326,6 +326,21 @@ def _is_regular_file_of_size(path: str, size: int) -> bool:
     return stat.S_ISREG(st.st_mode) and st.st_size == size
 
 
+_KEEP_EXISTING = ("if_same_size", "if_hash_matches", "never")
+
+
+def _hashes_to(path: str, name: str, *, hasher: Callable, name_of: Callable) -> bool:
+    """Whether the bytes of the file ``path`` hash to ``name`` (unreadable: no)."""
+    digest = hasher()
+    try:
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                digest.update(chunk)
+    except OSError:
+        return False
+    return name_of(digest) == name
+
+
 def _plain_name(name: str) -> str:
     """``name`` when it is a file name, not a path or a temp's name (``ValueError``
     otherwise)."""
@@ -360,6 +375,8 @@ def write_content_addressed(
     *,
     hasher: Callable = hashlib.sha256,
     name_of: Callable = lambda h: h.hexdigest(),
+    keep_existing: str = "if_same_size",
+    expect_name: "str | None" = None,
     fsync: bool = False,
     perms: "int | None" = None,
     retry: Callable = DFLT_RETRY,
@@ -375,13 +392,23 @@ def write_content_addressed(
     content, never a prefix. If that name already exists, identical content is already
     there: the temp is dropped and the existing file left as it is (when it is a
     regular file of the same size; anything else under that name, a truncated file, a
-    link, is replaced, a folder raises). On any failure the temp is removed.
+    link, is replaced, a folder raises: see ``keep_existing``). On any failure the temp
+    is removed.
 
     :param folder: Where the file goes; it must exist.
     :param hasher: Factory of a fresh hash object (``update``-able), e.g.
         ``hashlib.blake2b`` or ``functools.partial(hashlib.sha256, usedforsecurity=False)``.
     :param name_of: ``name_of(hash_object)`` -> the file name (a plain name, not a
         path). Default: the hex digest.
+    :param keep_existing: What to do when the name is taken by a regular file of the same
+        size: ``"if_same_size"`` (default) keeps it, trusting its size; ``"if_hash_matches"``
+        keeps it only if re-hashing its bytes gives the same name (a same-size file whose
+        bytes went bad is replaced, which is how a corrupt blob is repaired); ``"never"``
+        always replaces it. A file replaced is replaced by the rename, so a symlink under
+        the name is replaced itself, never written through.
+    :param expect_name: When given, the name the content must hash to: a different one
+        raises ``ValueError`` after the temp is dropped, so nothing is written under an
+        unexpected name (the caller streams a repair whose hash it already knows).
     :param fsync, perms, retry: As in :func:`atomic_write`. ``perms`` defaults to the
         usual umask mode.
 
@@ -395,6 +422,10 @@ def write_content_addressed(
 
     See also :mod:`dol.content` (a content-addressed *store*, with a key per content).
     """
+    if keep_existing not in _KEEP_EXISTING:
+        raise ValueError(
+            f"keep_existing must be one of {_KEEP_EXISTING}, got {keep_existing!r}"
+        )
     folder = os.fsdecode(folder)  # as given: a same-folder rename needs no resolving
     tmp = os.path.join(folder, temp_name(_CONTENT_TEMP_NAME))
     digest, size = hasher(), 0
@@ -414,8 +445,13 @@ def write_content_addressed(
     )
     try:
         name = name_of(digest)
+        if expect_name is not None and name != expect_name:
+            raise ValueError(f"content is named {name!r}, expected {expect_name!r}")
         path = os.path.join(folder, _plain_name(name))
-        if _is_regular_file_of_size(path, size):
+        if keep_existing != "never" and _is_regular_file_of_size(path, size) and (
+            keep_existing == "if_same_size"
+            or _hashes_to(path, name, hasher=hasher, name_of=name_of)
+        ):
             _unlink_quietly(tmp)  # identical content is already there
         else:
             retry(os.replace, tmp, path)
