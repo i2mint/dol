@@ -831,3 +831,65 @@ def test_write_content_addressed_cleans_up_after_a_keyboard_interrupt(tmp_path):
     with pytest.raises(ValueError):
         write_content_addressed(tmp_path, b"x", name_of=lambda h: "a\0b")
     assert os.listdir(tmp_path) == []
+
+
+def test_write_content_addressed_keep_existing_if_hash_matches_repairs_a_flipped_byte(tmp_path):
+    import hashlib
+
+    from dol import write_content_addressed
+
+    name = hashlib.sha256(b"payload").hexdigest()
+    (tmp_path / name).write_bytes(b"paYload")  # the same size, bad bytes
+    assert write_content_addressed(tmp_path, b"payload") == name
+    assert (tmp_path / name).read_bytes() == b"paYload"  # the default trusts the size
+    kw = dict(keep_existing="if_hash_matches")
+    assert write_content_addressed(tmp_path, [b"pay", b"load"], **kw) == name
+    assert (tmp_path / name).read_bytes() == b"payload"  # repaired, from chunks
+    inode = os.stat(tmp_path / name).st_ino
+    write_content_addressed(tmp_path, b"payload", **kw)
+    assert os.stat(tmp_path / name).st_ino == inode  # a good file is left alone
+    write_content_addressed(tmp_path, b"payload", keep_existing="never")
+    assert os.stat(tmp_path / name).st_ino != inode  # always replaced
+    assert len(os.listdir(tmp_path)) == 1
+
+
+def test_write_content_addressed_expect_name_refuses_other_content_and_writes_nothing(tmp_path):
+    import hashlib
+
+    from dol import ContentNameMismatch, write_content_addressed
+
+    name = hashlib.sha256(b"payload").hexdigest()
+    with pytest.raises(ContentNameMismatch) as caught:
+        write_content_addressed(tmp_path, b"other", expect_name=name)
+    assert caught.value.expected == name and caught.value.name != name
+    assert os.listdir(tmp_path) == []  # no temp, nothing under another name
+    assert write_content_addressed(tmp_path, b"payload", expect_name=name) == name
+    with pytest.raises(ValueError, match="keep_existing"):
+        write_content_addressed(tmp_path, b"x", keep_existing="sometimes")
+
+
+@posix_only
+def test_write_content_addressed_if_hash_matches_does_not_trust_a_link_swapped_in_after_the_check(
+    tmp_path, monkeypatch
+):
+    import hashlib
+
+    import dol.atomic as atomic
+    from dol import write_content_addressed
+
+    good = tmp_path / "good"
+    good.write_bytes(b"payload")  # right bytes, elsewhere
+    name = hashlib.sha256(b"payload").hexdigest()
+    (tmp_path / name).write_bytes(b"paYload")  # a bad regular file: passes the type check
+    real = atomic._is_regular_file_of_size
+
+    def swapped(path, size):
+        ok = real(path, size)
+        os.unlink(path)  # between the check and the read, a link to good bytes appears
+        os.symlink(good, path)
+        return ok
+
+    monkeypatch.setattr(atomic, "_is_regular_file_of_size", swapped)
+    write_content_addressed(tmp_path, b"payload", keep_existing="if_hash_matches")
+    assert not (tmp_path / name).is_symlink()  # the link was not kept as "matching"
+    assert (tmp_path / name).read_bytes() == b"payload" and good.read_bytes() == b"payload"
