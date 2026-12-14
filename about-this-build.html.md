@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-12-12 11:19 UTC** from commit <a href="https://github.com/i2mint/dol/commit/ecdddb0f6fe15505ed70d7daba09e69e17e9f348"><code>ecdddb0</code></a> on branch <code>master</code>, for **dol 0.4.11** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 02:43 UTC** from commit <a href="https://github.com/i2mint/dol/commit/64ba6aa0276640c406f68f968b0b36ccd7c81240"><code>64ba6aa</code></a> on branch <code>master</code>, for **dol 0.4.12** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,9 +11,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                   |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/dol/commit/ecdddb0f6fe15505ed70d7daba09e69e17e9f348"><code>ecdddb0f6fe15505ed70d7daba09e69e17e9f348</code></a> |
+| Commit              | <a href="https://github.com/i2mint/dol/commit/64ba6aa0276640c406f68f968b0b36ccd7c81240"><code>64ba6aa0276640c406f68f968b0b36ccd7c81240</code></a> |
 | Branch              | <code>master</code>                                                                                                                               |
-| Tags at this commit | <code>0.4.11</code>                                                                                                                               |
+| Tags at this commit | <code>0.4.12</code>                                                                                                                               |
 | Working tree        | clean                                                                                                                                             |
 | Remote              | <code>https://github.com/i2mint/dol</code>                                                                                                        |
 
@@ -22,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/dol</code>                                                                    |
-| Run          | <a href="https://github.com/i2mint/dol/actions/runs/48967757016">48967757016</a>           |
+| Run          | <a href="https://github.com/i2mint/dol/actions/runs/49200165465">49200165465</a>           |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>9b0e3f72b98b9af231ebfcab57392c3a2d6eec26</code> (in the history of the built commit) |
+| Event commit | <code>601b79dc324c00334d920d4f4d6342a4e1898090</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/dol/0.4.11/">0.4.11</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/dol/0.4.12/">0.4.12</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout ecdddb0f6fe15505ed70d7daba09e69e17e9f348
+git checkout 64ba6aa0276640c406f68f968b0b36ccd7c81240
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

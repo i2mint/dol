@@ -316,6 +316,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">get_args</span>
 
 <span class="n">_BYTES_LIKE</span> <span class="o">=</span> <span class="p">(</span><span class="nb">bytes</span><span class="p">,</span> <span class="nb">bytearray</span><span class="p">,</span> <span class="nb">memoryview</span><span class="p">)</span>
 
@@ -611,6 +612,55 @@
     <span class="k">return</span> <span class="n">stat</span><span class="o">.</span><span class="n">S_ISREG</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">st_mode</span><span class="p">)</span> <span class="ow">and</span> <span class="n">st</span><span class="o">.</span><span class="n">st_size</span> <span class="o">==</span> <span class="n">size</span>
 
 
+<span class="n">KeepExisting</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"if_same_size"</span><span class="p">,</span> <span class="s2">"if_hash_matches"</span><span class="p">,</span> <span class="s2">"never"</span><span class="p">]</span>
+<span class="n">_KEEP_EXISTING</span> <span class="o">=</span> <span class="n">get_args</span><span class="p">(</span><span class="n">KeepExisting</span><span class="p">)</span>
+<span class="n">_HASH_CHUNK_BYTES</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span>
+<span class="p">)</span>  <span class="c1"># how much of an existing file is read at a time when re-hashing</span>
+
+
+<div class="viewcode-block" id="ContentNameMismatch">
+<a class="viewcode-back" href="../../_autosummary/dol.atomic.html#dol.atomic.ContentNameMismatch">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ContentNameMismatch</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The content written by :func:`write_content_addressed` is not named what its</span>
+<span class="sd">    ``expect_name`` said (``.name`` is what it hashes to, ``.expected`` what was asked)."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="sa">f</span><span class="s2">"content is named </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">, expected </span><span class="si">{</span><span class="n">expected</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">expected</span> <span class="o">=</span> <span class="n">name</span><span class="p">,</span> <span class="n">expected</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_existing_matches</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">hasher</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">name_of</span><span class="p">:</span> <span class="n">Callable</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether ``path`` is itself (not a link to) a regular file of ``size`` bytes and, when</span>
+<span class="sd">    ``name`` is given, its bytes hash to ``name``. One descriptor is opened (not following a</span>
+<span class="sd">    link where the platform can refuse one), checked with ``fstat`` and hashed, so the file</span>
+<span class="sd">    that is checked is the file that is read: a link swapped in afterwards is not trusted."""</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_is_regular_file_of_size</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_regular_file_of_size</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">fd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">O_RDONLY</span> <span class="o">|</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"O_NOFOLLOW"</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">st</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fstat</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">stat</span><span class="o">.</span><span class="n">S_ISREG</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">st_mode</span><span class="p">)</span> <span class="ow">and</span> <span class="n">st</span><span class="o">.</span><span class="n">st_size</span> <span class="o">==</span> <span class="n">size</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">digest</span> <span class="o">=</span> <span class="n">hasher</span><span class="p">()</span>
+        <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">fdopen</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">,</span> <span class="n">closefd</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="nb">iter</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">_HASH_CHUNK_BYTES</span><span class="p">),</span> <span class="sa">b</span><span class="s2">""</span><span class="p">):</span>
+                <span class="n">digest</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">name_of</span><span class="p">(</span><span class="n">digest</span><span class="p">)</span> <span class="o">==</span> <span class="n">name</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_plain_name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``name`` when it is a file name, not a path or a temp's name (``ValueError``</span>
 <span class="sd">    otherwise)."""</span>
@@ -647,6 +697,8 @@
     <span class="o">*</span><span class="p">,</span>
     <span class="n">hasher</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">,</span>
     <span class="n">name_of</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">h</span><span class="p">:</span> <span class="n">h</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
+    <span class="n">keep_existing</span><span class="p">:</span> <span class="n">KeepExisting</span> <span class="o">=</span> <span class="s2">"if_same_size"</span><span class="p">,</span>
+    <span class="n">expect_name</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">fsync</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">perms</span><span class="p">:</span> <span class="s2">"int | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">retry</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">DFLT_RETRY</span><span class="p">,</span>
@@ -662,13 +714,28 @@
 <span class="sd">    content, never a prefix. If that name already exists, identical content is already</span>
 <span class="sd">    there: the temp is dropped and the existing file left as it is (when it is a</span>
 <span class="sd">    regular file of the same size; anything else under that name, a truncated file, a</span>
-<span class="sd">    link, is replaced, a folder raises). On any failure the temp is removed.</span>
+<span class="sd">    link, is replaced, a folder raises: see ``keep_existing``). On any failure the temp</span>
+<span class="sd">    is removed.</span>
 
 <span class="sd">    :param folder: Where the file goes; it must exist.</span>
 <span class="sd">    :param hasher: Factory of a fresh hash object (``update``-able), e.g.</span>
 <span class="sd">        ``hashlib.blake2b`` or ``functools.partial(hashlib.sha256, usedforsecurity=False)``.</span>
 <span class="sd">    :param name_of: ``name_of(hash_object)`` -&gt; the file name (a plain name, not a</span>
 <span class="sd">        path). Default: the hex digest.</span>
+<span class="sd">    :param keep_existing: What to do when the name is taken by a regular file of the same</span>
+<span class="sd">        size: ``"if_same_size"`` (default) keeps it, trusting its size; ``"if_hash_matches"``</span>
+<span class="sd">        keeps it only if re-hashing its bytes gives the same name (a same-size file whose</span>
+<span class="sd">        bytes went bad is replaced, which is how a corrupt blob is repaired; the whole</span>
+<span class="sd">        existing file is read on each such write, and one that cannot be read counts as bad</span>
+<span class="sd">        and is replaced); ``"never"`` always replaces it. A file replaced is replaced by the</span>
+<span class="sd">        rename, so a symlink under the name is replaced itself, never written through, and</span>
+<span class="sd">        a hard link is detached (the other names keep the old bytes). The replacement has</span>
+<span class="sd">        the ``perms`` given, else the umask mode, not the old file's.</span>
+<span class="sd">    :param expect_name: When given, the name the content must hash to: a different one</span>
+<span class="sd">        raises :class:`ContentNameMismatch` (a ``ValueError``) after the temp is dropped, so</span>
+<span class="sd">        nothing is written under an unexpected name. Combine it with</span>
+<span class="sd">        ``keep_existing="if_hash_matches"`` to repair a file whose right bytes you</span>
+<span class="sd">        stream in and whose name you already know.</span>
 <span class="sd">    :param fsync, perms, retry: As in :func:`atomic_write`. ``perms`` defaults to the</span>
 <span class="sd">        usual umask mode.</span>
 
@@ -682,6 +749,10 @@
 
 <span class="sd">    See also :mod:`dol.content` (a content-addressed *store*, with a key per content).</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">keep_existing</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_KEEP_EXISTING</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"keep_existing must be one of </span><span class="si">{</span><span class="n">_KEEP_EXISTING</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">keep_existing</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span>
     <span class="n">folder</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fsdecode</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>  <span class="c1"># as given: a same-folder rename needs no resolving</span>
     <span class="n">tmp</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">temp_name</span><span class="p">(</span><span class="n">_CONTENT_TEMP_NAME</span><span class="p">))</span>
     <span class="n">digest</span><span class="p">,</span> <span class="n">size</span> <span class="o">=</span> <span class="n">hasher</span><span class="p">(),</span> <span class="mi">0</span>
@@ -701,8 +772,16 @@
     <span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">name</span> <span class="o">=</span> <span class="n">name_of</span><span class="p">(</span><span class="n">digest</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">expect_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">name</span> <span class="o">!=</span> <span class="n">expect_name</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ContentNameMismatch</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">expect_name</span><span class="p">)</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">_plain_name</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
-        <span class="k">if</span> <span class="n">_is_regular_file_of_size</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">keep_existing</span> <span class="o">!=</span> <span class="s2">"never"</span> <span class="ow">and</span> <span class="n">_existing_matches</span><span class="p">(</span>
+            <span class="n">path</span><span class="p">,</span>
+            <span class="n">size</span><span class="p">,</span>
+            <span class="n">name</span> <span class="k">if</span> <span class="n">keep_existing</span> <span class="o">==</span> <span class="s2">"if_hash_matches"</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">hasher</span><span class="o">=</span><span class="n">hasher</span><span class="p">,</span>
+            <span class="n">name_of</span><span class="o">=</span><span class="n">name_of</span><span class="p">,</span>
+        <span class="p">):</span>
             <span class="n">_unlink_quietly</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span>  <span class="c1"># identical content is already there</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">retry</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">,</span> <span class="n">tmp</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
@@ -1732,7 +1811,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=fedc68d7"></script>
+</div><script src="../../_static/documentation_options.js?v=de6df23c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

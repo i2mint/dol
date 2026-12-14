@@ -60,10 +60,18 @@ appends under that lock and follows the file when an atomic replace swaps it.
 
 ### Exceptions
 
-| [`InvalidJSONError`](#dol.atomic.InvalidJSONError)                     | The file [`update_json()`](#dol.atomic.update_json) was asked to update does not hold valid JSON.   |
-|---------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| [`KeyConflict`](#dol.atomic.KeyConflict)(key[, actual])           | A create-once key already holds different content (`expected` is `None`).                                               |
-| [`WriteConflict`](#dol.atomic.WriteConflict)(key, expected, actual) | A conditional write found a stored version other than the expected one.                                                 |
+| [`ContentNameMismatch`](#dol.atomic.ContentNameMismatch)(name, expected)   | The content written by [`write_content_addressed()`](#dol.atomic.write_content_addressed) is not named what its `expect_name` said (`.name` is what it hashes to, `.expected` what was asked).   |
+|----------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`InvalidJSONError`](#dol.atomic.InvalidJSONError)                      | The file [`update_json()`](#dol.atomic.update_json) was asked to update does not hold valid JSON.                                                                                    |
+| [`KeyConflict`](#dol.atomic.KeyConflict)(key[, actual])            | A create-once key already holds different content (`expected` is `None`).                                                                                                                                |
+| [`WriteConflict`](#dol.atomic.WriteConflict)(key, expected, actual)  | A conditional write found a stored version other than the expected one.                                                                                                                                  |
+
+### *exception* dol.atomic.ContentNameMismatch(name, expected)
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+The content written by [`write_content_addressed()`](#dol.atomic.write_content_addressed) is not named what its
+`expect_name` said (`.name` is what it hashes to, `.expected` what was asked).
 
 ### dol.atomic.DFLT_KEEP_HANDLE *= True*
 
@@ -562,7 +570,7 @@ Traceback (most recent call last):
 FileNotFoundError: [Errno 2] update_json: the record must exist (default=None): '...manifest.json.gone'
 ```
 
-### dol.atomic.write_content_addressed(folder, data, \*, hasher=<built-in function openssl_sha256>, name_of=<function <lambda>>, fsync=False, perms=None, retry=Retry(on=(), attempts=7, backoff_s=0.01))
+### dol.atomic.write_content_addressed(folder, data, \*, hasher=<built-in function openssl_sha256>, name_of=<function <lambda>>, keep_existing='if_same_size', expect_name=None, fsync=False, perms=None, retry=Retry(on=(), attempts=7, backoff_s=0.01))
 
 Write `data` into `folder` under a name computed from its content; return
 that name (the file is `os.path.join(folder, name)`).
@@ -575,7 +583,8 @@ is renamed to `name_of(hasher)`. A reader that finds the name finds the whole
 content, never a prefix. If that name already exists, identical content is already
 there: the temp is dropped and the existing file left as it is (when it is a
 regular file of the same size; anything else under that name, a truncated file, a
-link, is replaced, a folder raises). On any failure the temp is removed.
+link, is replaced, a folder raises: see `keep_existing`). On any failure the temp
+is removed.
 
 * **Parameters:**
   * **folder** – Where the file goes; it must exist.
@@ -583,6 +592,20 @@ link, is replaced, a folder raises). On any failure the temp is removed.
     `hashlib.blake2b` or `functools.partial(hashlib.sha256, usedforsecurity=False)`.
   * **name_of** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)) – `name_of(hash_object)` -> the file name (a plain name, not a
     path). Default: the hex digest.
+  * **keep_existing** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'if_same_size'`, `'if_hash_matches'`, `'never'`]) – What to do when the name is taken by a regular file of the same
+    size: `"if_same_size"` (default) keeps it, trusting its size; `"if_hash_matches"`
+    keeps it only if re-hashing its bytes gives the same name (a same-size file whose
+    bytes went bad is replaced, which is how a corrupt blob is repaired; the whole
+    existing file is read on each such write, and one that cannot be read counts as bad
+    and is replaced); `"never"` always replaces it. A file replaced is replaced by the
+    rename, so a symlink under the name is replaced itself, never written through, and
+    a hard link is detached (the other names keep the old bytes). The replacement has
+    the `perms` given, else the umask mode, not the old file’s.
+  * **expect_name** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – When given, the name the content must hash to: a different one
+    raises [`ContentNameMismatch`](#dol.atomic.ContentNameMismatch) (a `ValueError`) after the temp is dropped, so
+    nothing is written under an unexpected name. Combine it with
+    `keep_existing="if_hash_matches"` to repair a file whose right bytes you
+    stream in and whose name you already know.
   * **retry** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)) – As in [`atomic_write()`](#dol.atomic.atomic_write). `perms` defaults to the
     usual umask mode.
 * **Return type:**

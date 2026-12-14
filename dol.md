@@ -1,4 +1,4 @@
-> built 2026-12-12 11:19 UTC from ecdddb0 (master) · dol 0.4.11. Details: build_info.json
+> built 2026-12-14 02:43 UTC from 64ba6aa (master) · dol 0.4.12. Details: build_info.json
 
 # index.html.md
 
@@ -540,10 +540,18 @@ appends under that lock and follows the file when an atomic replace swaps it.
 
 ### Exceptions
 
-| [`InvalidJSONError`](_autosummary/dol.atomic.html.md#dol.atomic.InvalidJSONError)                     | The file [`update_json()`](_autosummary/dol.atomic.html.md#dol.atomic.update_json) was asked to update does not hold valid JSON.   |
-|---------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| [`KeyConflict`](_autosummary/dol.atomic.html.md#dol.atomic.KeyConflict)(key[, actual])           | A create-once key already holds different content (`expected` is `None`).                                               |
-| [`WriteConflict`](_autosummary/dol.atomic.html.md#dol.atomic.WriteConflict)(key, expected, actual) | A conditional write found a stored version other than the expected one.                                                 |
+| [`ContentNameMismatch`](_autosummary/dol.atomic.html.md#dol.atomic.ContentNameMismatch)(name, expected)   | The content written by [`write_content_addressed()`](_autosummary/dol.atomic.html.md#dol.atomic.write_content_addressed) is not named what its `expect_name` said (`.name` is what it hashes to, `.expected` what was asked).   |
+|----------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`InvalidJSONError`](_autosummary/dol.atomic.html.md#dol.atomic.InvalidJSONError)                      | The file [`update_json()`](_autosummary/dol.atomic.html.md#dol.atomic.update_json) was asked to update does not hold valid JSON.                                                                                    |
+| [`KeyConflict`](_autosummary/dol.atomic.html.md#dol.atomic.KeyConflict)(key[, actual])            | A create-once key already holds different content (`expected` is `None`).                                                                                                                                |
+| [`WriteConflict`](_autosummary/dol.atomic.html.md#dol.atomic.WriteConflict)(key, expected, actual)  | A conditional write found a stored version other than the expected one.                                                                                                                                  |
+
+### *exception* dol.atomic.ContentNameMismatch(name, expected)
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+The content written by [`write_content_addressed()`](_autosummary/dol.atomic.html.md#dol.atomic.write_content_addressed) is not named what its
+`expect_name` said (`.name` is what it hashes to, `.expected` what was asked).
 
 ### dol.atomic.DFLT_KEEP_HANDLE *= True*
 
@@ -1042,7 +1050,7 @@ Traceback (most recent call last):
 FileNotFoundError: [Errno 2] update_json: the record must exist (default=None): '...manifest.json.gone'
 ```
 
-### dol.atomic.write_content_addressed(folder, data, \*, hasher=<built-in function openssl_sha256>, name_of=<function <lambda>>, fsync=False, perms=None, retry=Retry(on=(), attempts=7, backoff_s=0.01))
+### dol.atomic.write_content_addressed(folder, data, \*, hasher=<built-in function openssl_sha256>, name_of=<function <lambda>>, keep_existing='if_same_size', expect_name=None, fsync=False, perms=None, retry=Retry(on=(), attempts=7, backoff_s=0.01))
 
 Write `data` into `folder` under a name computed from its content; return
 that name (the file is `os.path.join(folder, name)`).
@@ -1055,7 +1063,8 @@ is renamed to `name_of(hasher)`. A reader that finds the name finds the whole
 content, never a prefix. If that name already exists, identical content is already
 there: the temp is dropped and the existing file left as it is (when it is a
 regular file of the same size; anything else under that name, a truncated file, a
-link, is replaced, a folder raises). On any failure the temp is removed.
+link, is replaced, a folder raises: see `keep_existing`). On any failure the temp
+is removed.
 
 * **Parameters:**
   * **folder** – Where the file goes; it must exist.
@@ -1063,6 +1072,20 @@ link, is replaced, a folder raises). On any failure the temp is removed.
     `hashlib.blake2b` or `functools.partial(hashlib.sha256, usedforsecurity=False)`.
   * **name_of** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)) – `name_of(hash_object)` -> the file name (a plain name, not a
     path). Default: the hex digest.
+  * **keep_existing** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'if_same_size'`, `'if_hash_matches'`, `'never'`]) – What to do when the name is taken by a regular file of the same
+    size: `"if_same_size"` (default) keeps it, trusting its size; `"if_hash_matches"`
+    keeps it only if re-hashing its bytes gives the same name (a same-size file whose
+    bytes went bad is replaced, which is how a corrupt blob is repaired; the whole
+    existing file is read on each such write, and one that cannot be read counts as bad
+    and is replaced); `"never"` always replaces it. A file replaced is replaced by the
+    rename, so a symlink under the name is replaced itself, never written through, and
+    a hard link is detached (the other names keep the old bytes). The replacement has
+    the `perms` given, else the umask mode, not the old file’s.
+  * **expect_name** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – When given, the name the content must hash to: a different one
+    raises [`ContentNameMismatch`](_autosummary/dol.atomic.html.md#dol.atomic.ContentNameMismatch) (a `ValueError`) after the temp is dropped, so
+    nothing is written under an unexpected name. Combine it with
+    `keep_existing="if_hash_matches"` to repair a file whose right bytes you
+    stream in and whose name you already know.
   * **retry** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)) – As in [`atomic_write()`](_autosummary/dol.atomic.html.md#dol.atomic.atomic_write). `perms` defaults to the
     usual umask mode.
 * **Return type:**
@@ -18471,7 +18494,7 @@ See `zip_compress` for usage examples.
 
 # About this build
 
-This documentation was built on **2026-12-12 11:19 UTC** from commit <a href="https://github.com/i2mint/dol/commit/ecdddb0f6fe15505ed70d7daba09e69e17e9f348"><code>ecdddb0</code></a> on branch <code>master</code>, for **dol 0.4.11** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 02:43 UTC** from commit <a href="https://github.com/i2mint/dol/commit/64ba6aa0276640c406f68f968b0b36ccd7c81240"><code>64ba6aa</code></a> on branch <code>master</code>, for **dol 0.4.12** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -18480,9 +18503,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                   |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/dol/commit/ecdddb0f6fe15505ed70d7daba09e69e17e9f348"><code>ecdddb0f6fe15505ed70d7daba09e69e17e9f348</code></a> |
+| Commit              | <a href="https://github.com/i2mint/dol/commit/64ba6aa0276640c406f68f968b0b36ccd7c81240"><code>64ba6aa0276640c406f68f968b0b36ccd7c81240</code></a> |
 | Branch              | <code>master</code>                                                                                                                               |
-| Tags at this commit | <code>0.4.11</code>                                                                                                                               |
+| Tags at this commit | <code>0.4.12</code>                                                                                                                               |
 | Working tree        | clean                                                                                                                                             |
 | Remote              | <code>https://github.com/i2mint/dol</code>                                                                                                        |
 
@@ -18491,9 +18514,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/dol</code>                                                                    |
-| Run          | <a href="https://github.com/i2mint/dol/actions/runs/48967757016">48967757016</a>           |
+| Run          | <a href="https://github.com/i2mint/dol/actions/runs/49200165465">49200165465</a>           |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>9b0e3f72b98b9af231ebfcab57392c3a2d6eec26</code> (in the history of the built commit) |
+| Event commit | <code>601b79dc324c00334d920d4f4d6342a4e1898090</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -18518,13 +18541,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/dol/0.4.11/">0.4.11</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/dol/0.4.12/">0.4.12</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout ecdddb0f6fe15505ed70d7daba09e69e17e9f348
+git checkout 64ba6aa0276640c406f68f968b0b36ccd7c81240
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

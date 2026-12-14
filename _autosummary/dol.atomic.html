@@ -381,18 +381,31 @@ appends under that lock and follows the file when an atomic replace swaps it.</p
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.InvalidJSONError" title="dol.atomic.InvalidJSONError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InvalidJSONError</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.ContentNameMismatch" title="dol.atomic.ContentNameMismatch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ContentNameMismatch</span></code></a>(name, expected)</p></td>
+<td><p>The content written by <a class="reference internal" href="#dol.atomic.write_content_addressed" title="dol.atomic.write_content_addressed"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_content_addressed()</span></code></a> is not named what its <code class="docutils literal notranslate"><span class="pre">expect_name</span></code> said (<code class="docutils literal notranslate"><span class="pre">.name</span></code> is what it hashes to, <code class="docutils literal notranslate"><span class="pre">.expected</span></code> what was asked).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.InvalidJSONError" title="dol.atomic.InvalidJSONError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InvalidJSONError</span></code></a></p></td>
 <td><p>The file <a class="reference internal" href="#dol.atomic.update_json" title="dol.atomic.update_json"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_json()</span></code></a> was asked to update does not hold valid JSON.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.KeyConflict" title="dol.atomic.KeyConflict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KeyConflict</span></code></a>(key[, actual])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.KeyConflict" title="dol.atomic.KeyConflict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KeyConflict</span></code></a>(key[, actual])</p></td>
 <td><p>A create-once key already holds different content (<code class="docutils literal notranslate"><span class="pre">expected</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dol.atomic.WriteConflict" title="dol.atomic.WriteConflict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WriteConflict</span></code></a>(key, expected, actual)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dol.atomic.WriteConflict" title="dol.atomic.WriteConflict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WriteConflict</span></code></a>(key, expected, actual)</p></td>
 <td><p>A conditional write found a stored version other than the expected one.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<dl class="py exception">
+<dt class="sig sig-object py" id="dol.atomic.ContentNameMismatch">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">ContentNameMismatch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expected</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#ContentNameMismatch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.ContentNameMismatch" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
+<p>The content written by <a class="reference internal" href="#dol.atomic.write_content_addressed" title="dol.atomic.write_content_addressed"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_content_addressed()</span></code></a> is not named what its
+<code class="docutils literal notranslate"><span class="pre">expect_name</span></code> said (<code class="docutils literal notranslate"><span class="pre">.name</span></code> is what it hashes to, <code class="docutils literal notranslate"><span class="pre">.expected</span></code> what was asked).</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
 <dl class="py data">
 <dt class="sig sig-object py" id="dol.atomic.DFLT_KEEP_HANDLE">
 <span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">DFLT_KEEP_HANDLE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#dol.atomic.DFLT_KEEP_HANDLE" title="Link to this definition">¶</a></dt>
@@ -944,7 +957,7 @@ torn document.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dol.atomic.write_content_addressed">
-<span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">write_content_addressed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hasher</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;built-in</span> <span class="pre">function</span> <span class="pre">openssl_sha256&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name_of</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">&lt;lambda&gt;&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fsync</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">perms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Retry(on=()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attempts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backoff_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#write_content_addressed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.write_content_addressed" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dol.atomic.</span></span><span class="sig-name descname"><span class="pre">write_content_addressed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hasher</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;built-in</span> <span class="pre">function</span> <span class="pre">openssl_sha256&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name_of</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">&lt;lambda&gt;&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_existing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'if_same_size'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expect_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fsync</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">perms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Retry(on=()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attempts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backoff_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dol/atomic.html#write_content_addressed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dol.atomic.write_content_addressed" title="Link to this definition">¶</a></dt>
 <dd><p>Write <code class="docutils literal notranslate"><span class="pre">data</span></code> into <code class="docutils literal notranslate"><span class="pre">folder</span></code> under a name computed from its content; return
 that name (the file is <code class="docutils literal notranslate"><span class="pre">os.path.join(folder,</span> <span class="pre">name)</span></code>).</p>
 <p>The <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a> of a file whose name is not known until its last byte is:
@@ -955,7 +968,8 @@ is renamed to <code class="docutils literal notranslate"><span class="pre">name_
 content, never a prefix. If that name already exists, identical content is already
 there: the temp is dropped and the existing file left as it is (when it is a
 regular file of the same size; anything else under that name, a truncated file, a
-link, is replaced, a folder raises). On any failure the temp is removed.</p>
+link, is replaced, a folder raises: see <code class="docutils literal notranslate"><span class="pre">keep_existing</span></code>). On any failure the temp
+is removed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -964,6 +978,20 @@ link, is replaced, a folder raises). On any failure the temp is removed.</p>
 <code class="docutils literal notranslate"><span class="pre">hashlib.blake2b</span></code> or <code class="docutils literal notranslate"><span class="pre">functools.partial(hashlib.sha256,</span> <span class="pre">usedforsecurity=False)</span></code>.</p></li>
 <li><p><strong>name_of</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">name_of(hash_object)</span></code> -&gt; the file name (a plain name, not a
 path). Default: the hex digest.</p></li>
+<li><p><strong>keep_existing</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'if_same_size'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'if_hash_matches'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'never'</span></span></code></span>]</span>) – What to do when the name is taken by a regular file of the same
+size: <code class="docutils literal notranslate"><span class="pre">&quot;if_same_size&quot;</span></code> (default) keeps it, trusting its size; <code class="docutils literal notranslate"><span class="pre">&quot;if_hash_matches&quot;</span></code>
+keeps it only if re-hashing its bytes gives the same name (a same-size file whose
+bytes went bad is replaced, which is how a corrupt blob is repaired; the whole
+existing file is read on each such write, and one that cannot be read counts as bad
+and is replaced); <code class="docutils literal notranslate"><span class="pre">&quot;never&quot;</span></code> always replaces it. A file replaced is replaced by the
+rename, so a symlink under the name is replaced itself, never written through, and
+a hard link is detached (the other names keep the old bytes). The replacement has
+the <code class="docutils literal notranslate"><span class="pre">perms</span></code> given, else the umask mode, not the old file’s.</p></li>
+<li><p><strong>expect_name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – When given, the name the content must hash to: a different one
+raises <a class="reference internal" href="#dol.atomic.ContentNameMismatch" title="dol.atomic.ContentNameMismatch"><code class="xref py py-class docutils literal notranslate"><span class="pre">ContentNameMismatch</span></code></a> (a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>) after the temp is dropped, so
+nothing is written under an unexpected name. Combine it with
+<code class="docutils literal notranslate"><span class="pre">keep_existing=&quot;if_hash_matches&quot;</span></code> to repair a file whose right bytes you
+stream in and whose name you already know.</p></li>
 <li><p><strong>retry</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a></span>) – As in <a class="reference internal" href="#dol.atomic.atomic_write" title="dol.atomic.atomic_write"><code class="xref py py-func docutils literal notranslate"><span class="pre">atomic_write()</span></code></a>. <code class="docutils literal notranslate"><span class="pre">perms</span></code> defaults to the
 usual umask mode.</p></li>
 </ul>
@@ -1038,6 +1066,7 @@ usual umask mode.</p></li>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">dol.atomic</a><ul>
+<li><a class="reference internal" href="#dol.atomic.ContentNameMismatch"><code class="docutils literal notranslate"><span class="pre">ContentNameMismatch</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.DFLT_KEEP_HANDLE"><code class="docutils literal notranslate"><span class="pre">DFLT_KEEP_HANDLE</span></code></a></li>
 <li><a class="reference internal" href="#dol.atomic.FileLock"><code class="docutils literal notranslate"><span class="pre">FileLock</span></code></a><ul>
 <li><a class="reference internal" href="#dol.atomic.FileLock.close"><code class="docutils literal notranslate"><span class="pre">FileLock.close()</span></code></a></li>
@@ -1076,7 +1105,7 @@ usual umask mode.</p></li>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fedc68d7"></script>
+</div><script src="../_static/documentation_options.js?v=de6df23c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
