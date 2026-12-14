@@ -103,6 +103,7 @@ from dol.atomic import (
 )  # unlink, retried like atomic_write (dol.atomic.Retry)
 from dol.atomic import (
     write_content_addressed,
+    ContentNameMismatch,
 )  # atomic write named by the content's hash
 from dol.atomic import file_lock, FileLock  # cross-process advisory lock (sidecar file)
 from dol.atomic import LockedAppender  # lock-held appends that follow a replaced file

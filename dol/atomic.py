@@ -43,6 +43,7 @@ import weakref
 from collections.abc import Callable, Iterable
 from contextlib import contextmanager
 from dataclasses import dataclass
+from typing import Literal, get_args
 
 _BYTES_LIKE = (bytes, bytearray, memoryview)
 
@@ -326,19 +327,48 @@ def _is_regular_file_of_size(path: str, size: int) -> bool:
     return stat.S_ISREG(st.st_mode) and st.st_size == size
 
 
-_KEEP_EXISTING = ("if_same_size", "if_hash_matches", "never")
+KeepExisting = Literal["if_same_size", "if_hash_matches", "never"]
+_KEEP_EXISTING = get_args(KeepExisting)
+_HASH_CHUNK_BYTES = 1 << 20  # how much of an existing file is read at a time when re-hashing
 
 
-def _hashes_to(path: str, name: str, *, hasher: Callable, name_of: Callable) -> bool:
-    """Whether the bytes of the file ``path`` hash to ``name`` (unreadable: no)."""
-    digest = hasher()
+class ContentNameMismatch(ValueError):
+    """The content written by :func:`write_content_addressed` is not named what its
+    ``expect_name`` said (``.name`` is what it hashes to, ``.expected`` what was asked)."""
+
+    def __init__(self, name: str, expected: str) -> None:
+        super().__init__(f"content is named {name!r}, expected {expected!r}")
+        self.name, self.expected = name, expected
+
+
+def _existing_matches(
+    path: str, size: int, name: "str | None", *, hasher: Callable, name_of: Callable
+) -> bool:
+    """Whether ``path`` is itself (not a link to) a regular file of ``size`` bytes and, when
+    ``name`` is given, its bytes hash to ``name``. One descriptor is opened (not following a
+    link where the platform can refuse one), checked with ``fstat`` and hashed, so the file
+    that is checked is the file that is read: a link swapped in afterwards is not trusted."""
+    if name is None:
+        return _is_regular_file_of_size(path, size)
+    if not _is_regular_file_of_size(path, size):
+        return False
     try:
-        with open(path, "rb") as f:
-            for chunk in iter(lambda: f.read(1 << 20), b""):
-                digest.update(chunk)
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
     except OSError:
         return False
-    return name_of(digest) == name
+    try:
+        st = os.fstat(fd)
+        if not (stat.S_ISREG(st.st_mode) and st.st_size == size):
+            return False
+        digest = hasher()
+        with os.fdopen(fd, "rb", closefd=False) as f:
+            for chunk in iter(lambda: f.read(_HASH_CHUNK_BYTES), b""):
+                digest.update(chunk)
+        return name_of(digest) == name
+    except OSError:
+        return False
+    finally:
+        os.close(fd)
 
 
 def _plain_name(name: str) -> str:
@@ -375,7 +405,7 @@ def write_content_addressed(
     *,
     hasher: Callable = hashlib.sha256,
     name_of: Callable = lambda h: h.hexdigest(),
-    keep_existing: str = "if_same_size",
+    keep_existing: KeepExisting = "if_same_size",
     expect_name: "str | None" = None,
     fsync: bool = False,
     perms: "int | None" = None,
@@ -403,12 +433,17 @@ def write_content_addressed(
     :param keep_existing: What to do when the name is taken by a regular file of the same
         size: ``"if_same_size"`` (default) keeps it, trusting its size; ``"if_hash_matches"``
         keeps it only if re-hashing its bytes gives the same name (a same-size file whose
-        bytes went bad is replaced, which is how a corrupt blob is repaired); ``"never"``
-        always replaces it. A file replaced is replaced by the rename, so a symlink under
-        the name is replaced itself, never written through.
+        bytes went bad is replaced, which is how a corrupt blob is repaired; the whole
+        existing file is read on each such write, and one that cannot be read counts as bad
+        and is replaced); ``"never"`` always replaces it. A file replaced is replaced by the
+        rename, so a symlink under the name is replaced itself, never written through, and
+        a hard link is detached (the other names keep the old bytes). The replacement has
+        the ``perms`` given, else the umask mode, not the old file's.
     :param expect_name: When given, the name the content must hash to: a different one
-        raises ``ValueError`` after the temp is dropped, so nothing is written under an
-        unexpected name (the caller streams a repair whose hash it already knows).
+        raises :class:`ContentNameMismatch` (a ``ValueError``) after the temp is dropped, so
+        nothing is written under an unexpected name. Combine it with
+        ``keep_existing="if_hash_matches"`` to repair a file whose right bytes you
+        stream in and whose name you already know.
     :param fsync, perms, retry: As in :func:`atomic_write`. ``perms`` defaults to the
         usual umask mode.
 
@@ -446,11 +481,14 @@ def write_content_addressed(
     try:
         name = name_of(digest)
         if expect_name is not None and name != expect_name:
-            raise ValueError(f"content is named {name!r}, expected {expect_name!r}")
+            raise ContentNameMismatch(name, expect_name)
         path = os.path.join(folder, _plain_name(name))
-        if keep_existing != "never" and _is_regular_file_of_size(path, size) and (
-            keep_existing == "if_same_size"
-            or _hashes_to(path, name, hasher=hasher, name_of=name_of)
+        if keep_existing != "never" and _existing_matches(
+            path,
+            size,
+            name if keep_existing == "if_hash_matches" else None,
+            hasher=hasher,
+            name_of=name_of,
         ):
             _unlink_quietly(tmp)  # identical content is already there
         else:
