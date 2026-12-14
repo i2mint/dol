@@ -329,7 +329,9 @@ def _is_regular_file_of_size(path: str, size: int) -> bool:
 
 KeepExisting = Literal["if_same_size", "if_hash_matches", "never"]
 _KEEP_EXISTING = get_args(KeepExisting)
-_HASH_CHUNK_BYTES = 1 << 20  # how much of an existing file is read at a time when re-hashing
+_HASH_CHUNK_BYTES = (
+    1 << 20
+)  # how much of an existing file is read at a time when re-hashing
 
 
 class ContentNameMismatch(ValueError):
