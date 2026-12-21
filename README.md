@@ -31,6 +31,9 @@ pip install dol
 | `dol-dev-portability` | keep dol working on Windows as well as Linux/macOS |
 | `dol-dev-wrap-kvs` | understand and safely modify dol's core wrapping machinery — wrap_kvs, store_decorator, Store.wrap, and how transforms are applied |
 | `dol-store-building` | build a dol store: wrap any storage backend |
+| `dol-facade-authoring` | author a dol facade over a new storage system: the backend itself, not codecs on top |
+
+Install one for your agent host with `gh skill install i2mint/dol <skill> --agent <host>` (the skills live in [`skills/`](skills); `.claude/skills/` links to them for Claude Code).
 
 **Instruction files**: `CLAUDE.md` (Claude Code).
 
