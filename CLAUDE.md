@@ -239,14 +239,14 @@ and the full doc index with status labels. The table below is the quick version.
 
 ## Agent Skills & Commands (`.claude/`)
 
-**Dev skills** (`.claude/skills/`, for working *on* dol):
+**Dev skills** (`skills/`, linked from `.claude/skills/`; for working *on* dol):
 - `dol-dev-wrap-kvs` — the `wrap_kvs`/`store_decorator`/`Store.wrap` machinery: the
   signature-conditioning rule, `FirstArgIsMapping`, the delegation architecture + `self`/
   signature traps (#18/#6), and the mandatory dependents test-gate. Read before touching
   `trans.py`/`base.py`.
 - `dol-dev-portability` — Windows/POSIX landmines for path/key code.
 
-**Consumer skills** (`.claude/skills/`, for *using* dol):
+**Consumer skills** (`skills/`, linked from `.claude/skills/`; for *using* dol):
 - `dol-store-building` — wrap any backend behind a dict interface: `wrap_kvs`, codecs, the
   ready-made file stores, `filt_iter`, caching, and self-aware transforms.
 

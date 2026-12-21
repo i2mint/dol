@@ -24,19 +24,23 @@ pip install dol
 
 `dol` ships tooling for coding agents. If you are one, start here.
 
-**Skills** ([Agent Skills](https://agentskills.io) format), for any agent host.
+**Skills** ([Agent Skills](https://agentskills.io) format), for any agent host. Install one with `gh skill`:
+```bash
+gh skill install i2mint/dol dol-dev-portability --agent claude-code   # or copilot, cursor, codex, gemini
+```
 
 | Skill | Use it to |
 |---|---|
 | `dol-dev-portability` | keep dol working on Windows as well as Linux/macOS |
 | `dol-dev-wrap-kvs` | understand and safely modify dol's core wrapping machinery — wrap_kvs, store_decorator, Store.wrap, and how transforms are applied |
+| `dol-facade-authoring` | author a dol facade over a new storage system: the backend itself, not codecs on top of one |
 | `dol-store-building` | build a dol store: wrap any storage backend |
 
 **Instruction files**: `CLAUDE.md` (Claude Code).
 
 **The documentation, machine-readable**: [`llms.txt`](https://i2mint.github.io/dol/llms.txt) indexes every page; [`dol.md`](https://i2mint.github.io/dol/dol.md) is the whole documentation in one file; every page has a `.md` twin; [`objects.inv`](https://i2mint.github.io/dol/objects.inv) maps symbols to URLs. The full list, with install lines, is on the site's [For AI agents](https://i2mint.github.io/dol/ai-agents.html) page.
 
-If you like writing your own code, the rest of this README is written for you, starting at [Example use](#example-use).
+If you like writing your own code, the rest of this README is written for you, starting at the *Example use* section.
 <!-- epythet:agentic-readme:end -->
 
 ## Example use
