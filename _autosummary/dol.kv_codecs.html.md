@@ -167,7 +167,7 @@ To contain default codecs. Is populated by @_add_default_codecs
 
 #### io *= <module 'io' (frozen)>*
 
-#### *class* methodcaller(name, , \*args, \*\*kwargs)
+#### *class* methodcaller(name, `/`, \*args, \*\*kwargs)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -238,7 +238,7 @@ it doesn’t update them:
 
 See also `dol.KeyTemplate` for more general key-based views.
 
-#### zip_compress(filename='some_bytes', , compression=8, allowZip64=True, compresslevel=None, strict_timestamps=True, encoding='utf-8')
+#### zip_compress(filename='some_bytes', `*`, compression=8, allowZip64=True, compresslevel=None, strict_timestamps=True, encoding='utf-8')
 
 Compress input bytes, returning the compressed bytes
 
@@ -269,7 +269,7 @@ True
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-#### zip_decompress(, allowZip64=True, compresslevel=None, strict_timestamps=True)
+#### zip_decompress(`*`, allowZip64=True, compresslevel=None, strict_timestamps=True)
 
 Decompress input bytes of a single file zip, returning the uncompressed bytes
 
@@ -278,11 +278,11 @@ See `zip_compress` for usage examples.
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### dol.kv_codecs.add_invertible_key_decoder(store, , decoder)
+### dol.kv_codecs.add_invertible_key_decoder(store, `*`, decoder)
 
 Add a key decoder to a store (instance)
 
-### dol.kv_codecs.codec_wrap(cls, encoder, decoder, , exclude=())
+### dol.kv_codecs.codec_wrap(cls, encoder, decoder, `*`, exclude=())
 
 Make a `cls` codec factory from an `encoder` and a `decoder`, with the merged signature of both.
 
@@ -371,14 +371,14 @@ Below, `key_func` gets the extension of a file path:
 ... )
 ```
 
-### dol.kv_codecs.key_value_wrap(encoder, decoder, , exclude=())
+### dol.kv_codecs.key_value_wrap(encoder, decoder, `*`, exclude=())
 
 Make a `cls` codec factory from an `encoder` and a `decoder`, with the merged signature of both.
 
-### dol.kv_codecs.key_wrap(encoder, decoder, , exclude=())
+### dol.kv_codecs.key_wrap(encoder, decoder, `*`, exclude=())
 
 Make a `cls` codec factory from an `encoder` and a `decoder`, with the merged signature of both.
 
-### dol.kv_codecs.value_wrap(encoder, decoder, , exclude=())
+### dol.kv_codecs.value_wrap(encoder, decoder, `*`, exclude=())
 
 Make a `cls` codec factory from an `encoder` and a `decoder`, with the merged signature of both.

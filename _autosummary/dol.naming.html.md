@@ -375,7 +375,7 @@ literal dot rather than any character. (This mirrors `KeyTemplate._compile_regex
 and is why the result is never routed through `safe_compile`, which would
 re.escape the *whole* pattern on Windows and corrupt the capture groups.)
 
-### dol.naming.update_fields_of_namedtuple(nt, , name_of_output_type=None, remove_fields=(), \*\*kwargs)
+### dol.naming.update_fields_of_namedtuple(nt, `*`, name_of_output_type=None, remove_fields=(), \*\*kwargs)
 
 Replace fields of namedtuple
 

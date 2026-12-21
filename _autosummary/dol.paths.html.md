@@ -693,7 +693,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Key mapper adding `prefix` on the way in and removing it on the way out.
 
-### dol.paths.add_prefix_filtering(store=None, , relativize_prefix=False, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.paths.add_prefix_filtering(store=None, `*`, relativize_prefix=False, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Make a missing key that is a prefix of existing keys return the sub-mapping of
 those keys (so `s['a/']` lists everything “under” `a/`).
@@ -826,7 +826,7 @@ KeyError: 2
 
 Return `obj[k]`.
 
-### dol.paths.handle_prefixes(store=None, , prefix=None, filter_prefix=True, relativize_prefix=True, default_prefix='', \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.paths.handle_prefixes(store=None, `*`, prefix=None, filter_prefix=True, relativize_prefix=True, default_prefix='', \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 A store decorator that handles prefixes.
 
@@ -854,7 +854,7 @@ If aggregates several prefix-related functionalities. It will (by default)
 {'/ROOT/of/every/thing': 42, '/ROOT/of/this/too': 0, '/ROOT/of/foo': 'bar'}
 ```
 
-### dol.paths.keys_and_indices_path(str_path, , sep='.', index_pattern='\\\\[(\\\\d+)\\\\]')
+### dol.paths.keys_and_indices_path(str_path, `*`, sep='.', index_pattern='\\\\[(\\\\d+)\\\\]')
 
 Transforms a string path separated by a specified separator into a tuple
 of keys and indices. Bracketed indices are extracted as integers.
@@ -919,7 +919,7 @@ values are replaced by the paths that would be used to access them in a flat dic
 {'a': {'b': 'a-b'}, 'c': 'c'}
 ```
 
-### dol.paths.mk_relative_path_store(store_cls=None, , name=None, with_key_validation=False, prefix_attr='_prefix', \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.paths.mk_relative_path_store(store_cls=None, `*`, name=None, with_key_validation=False, prefix_attr='_prefix', \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 * **Parameters:**
   * **store_cls** – The base store to wrap (subclass)
@@ -999,7 +999,7 @@ You can also pass a dict of edits.
 {'a': 4, 'b': {'c': 2}, 'd': {'e': {'f': 5}}}
 ```
 
-### dol.paths.path_filter(pkv_filt, d, , leafs_only=True, breadth_first=False)
+### dol.paths.path_filter(pkv_filt, d, `*`, leafs_only=True, breadth_first=False)
 
 Walk a dict, yielding paths to values that pass the `pkv_filt`
 
@@ -1161,7 +1161,7 @@ whose keys are the keys you want, and whose values are the paths to get:
 {'california': 2, 'dreaming': 3}
 ```
 
-### dol.paths.prefixless_view(store=None, , prefix=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.paths.prefixless_view(store=None, `*`, prefix=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Wrap `store` so that keys are seen without `prefix` (added back on access).
 
@@ -1197,7 +1197,7 @@ Wrap `store` so that keys are seen without `prefix` (added back on access).
 
 `on_error` policy for `path_get`: return `None`.
 
-### dol.paths.search_paths(d, pkv_filt, , leafs_only=True, breadth_first=False)
+### dol.paths.search_paths(d, pkv_filt, `*`, leafs_only=True, breadth_first=False)
 
 backwards compatibility quasi-alias (arguments are flipped)
 Use path_filter instead, since search_paths will be deprecated.

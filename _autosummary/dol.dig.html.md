@@ -271,7 +271,7 @@ Well, if we had bugs, we’d like to inspect the various layers, and how they tr
 {'a.num': '1000', 'b.num': '2000'} _obj_of_data 1.0
 ```
 
-### dol.dig.unravel_key(store, arg, , method='_id_of_key')
+### dol.dig.unravel_key(store, arg, `*`, method='_id_of_key')
 
 Yield `arg` transformed by `method` at each layer, outermost first.
 
@@ -292,7 +292,7 @@ raises rather than returning the `None` that an empty walk would otherwise produ
 []
 ```
 
-### dol.dig.unravel_val(store, arg, , method='_data_of_obj')
+### dol.dig.unravel_val(store, arg, `*`, method='_data_of_obj')
 
 Yield `arg` transformed by `method` at each layer, outermost first.
 

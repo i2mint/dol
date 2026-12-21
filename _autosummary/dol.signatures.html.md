@@ -126,7 +126,7 @@ Raise when the call signature is not valid
 
 Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
 
-#### pformat(indent=1, width=80, depth=None, , compact=False, sort_dicts=True, underscore_numbers=False)
+#### pformat(indent=1, width=80, depth=None, `*`, compact=False, sort_dicts=True, underscore_numbers=False)
 
 Format a Python object into a pretty-printed representation.
 
@@ -151,7 +151,7 @@ MissingArgValFor("argname")
 
 alias of [`Param`](#dol.signatures.Param)
 
-### *class* dol.signatures.Param(name, kind=\_ParameterKind.POSITIONAL_OR_KEYWORD, , default, annotation)
+### *class* dol.signatures.Param(name, kind=\_ParameterKind.POSITIONAL_OR_KEYWORD, `*`, default, annotation)
 
 Bases: [`Parameter`](https://docs.python.org/3/library/inspect.html#inspect.Parameter)
 
@@ -168,7 +168,7 @@ Parameter objects
 <Signature (x, /, y: int = 42, *, kw)>
 ```
 
-### *class* dol.signatures.Sig(obj=None, , name=None, return_annotation, \_\_validate_parameters_\_=True)
+### *class* dol.signatures.Sig(obj=None, `*`, name=None, return_annotation, \_\_validate_parameters_\_=True)
 
 Bases: [`Signature`](https://docs.python.org/3/library/inspect.html#inspect.Signature), [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -368,7 +368,7 @@ What `func.__annotations__` would give you.
 * **Type:**
   {arg_name
 
-#### args_and_kwargs_from_kwargs(arguments, , apply_defaults=False, allow_partial=False, allow_excess=False, ignore_kind=False, args_limit=0)
+#### args_and_kwargs_from_kwargs(arguments, `*`, apply_defaults=False, allow_partial=False, allow_excess=False, ignore_kind=False, args_limit=0)
 
 Extract args and kwargs such that `func(*args, **kwargs)` can be called,
 where func has instance’s signature.
@@ -724,7 +724,7 @@ will be returned with their defaults:
 {'w': 4, 'x': 3, 'y': 2, 'z': 'ZZ'}
 ```
 
-#### get_names(spec, , conserve_sig_order=True, allow_excess=False)
+#### get_names(spec, `*`, conserve_sig_order=True, allow_excess=False)
 
 Return a tuple of names corresponding to the given spec.
 
@@ -847,12 +847,12 @@ signature elements sourced from `apple`:
 <Sig (a, b, c, *, x: int, y=2, z=3, **extra_apple_options)>
 ```
 
-#### is_call_compatible_with(other_sig, , param_comparator=None)
+#### is_call_compatible_with(other_sig, `*`, param_comparator=None)
 
 Return True if the signature is compatible with `other_sig`. Meaning that
 all valid ways to call the signature are valid for `other_sig`.
 
-#### kwargs_from_args_and_kwargs(args=None, kwargs=None, , apply_defaults=False, allow_partial=False, allow_excess=False, ignore_kind=False)
+#### kwargs_from_args_and_kwargs(args=None, kwargs=None, `*`, apply_defaults=False, allow_partial=False, allow_excess=False, ignore_kind=False)
 
 Map arguments (args and kwargs) to the parameters of function’s signature.
 
@@ -1001,7 +1001,7 @@ But if you want to ignore the kind of parameter, just say so:
 {'w': 1, 'x': 2, 'y': 3, 'z': 4}
 ```
 
-#### map_arguments(args=None, kwargs=None, , apply_defaults=False, allow_partial=False, allow_excess=False, ignore_kind=False)
+#### map_arguments(args=None, kwargs=None, `*`, apply_defaults=False, allow_partial=False, allow_excess=False, ignore_kind=False)
 
 Map arguments (args and kwargs) to the parameters of function’s signature.
 
@@ -1217,7 +1217,7 @@ will be returned with their defaults:
 {'w': 4, 'x': 3, 'y': 2, 'z': 'ZZ'}
 ```
 
-#### merge_with_sig(sig, ch_to_all_pk=False, , default_conflict_method='strict')
+#### merge_with_sig(sig, ch_to_all_pk=False, `*`, default_conflict_method='strict')
 
 Return a signature obtained by merging self signature with another signature.
 Insofar as it can, given the kind precedence rules, the arguments of self will
@@ -1265,7 +1265,7 @@ If the kind of the params is not important, but order is, you can specify
 <Sig (a=None, b=1, c=2, d=3, e=4)>
 ```
 
-#### mk_args_and_kwargs(arguments, , apply_defaults=False, allow_partial=False, allow_excess=False, ignore_kind=False, args_limit=0)
+#### mk_args_and_kwargs(arguments, `*`, apply_defaults=False, allow_partial=False, allow_excess=False, ignore_kind=False, args_limit=0)
 
 Extract args and kwargs such that `func(*args, **kwargs)` can be called,
 where func has instance’s signature.
@@ -1969,7 +1969,7 @@ Sub-signature containing only “required” (i.e. without defaults) parameters.
 ['a', 'b']
 ```
 
-#### wrap(func, ignore_incompatible_signatures=True, , copy_function=False)
+#### wrap(func, ignore_incompatible_signatures=True, `*`, copy_function=False)
 
 Gives the input function the signature.
 
@@ -2148,7 +2148,7 @@ If no input is given, an empty list is returned.
 []
 ```
 
-### dol.signatures.extract_arguments(params, , what_to_do_with_remainding='return', include_all_when_var_keywords_in_params=False, assert_no_missing_position_only_args=False, \*\*kwargs)
+### dol.signatures.extract_arguments(params, `*`, what_to_do_with_remainding='return', include_all_when_var_keywords_in_params=False, assert_no_missing_position_only_args=False, \*\*kwargs)
 
 Extract arguments needed to satisfy the params of a callable, dealing with the
 dirty details.
@@ -2339,7 +2339,7 @@ in the remainder
 * **Returns:**
   A (param_args, param_kwargs, remaining_kwargs) tuple.
 
-### dol.signatures.extract_arguments_asserting_no_remainder(params, , what_to_do_with_remainding='assert_empty', include_all_when_var_keywords_in_params=False, assert_no_missing_position_only_args=False, \*\*kwargs)
+### dol.signatures.extract_arguments_asserting_no_remainder(params, `*`, what_to_do_with_remainding='assert_empty', include_all_when_var_keywords_in_params=False, assert_no_missing_position_only_args=False, \*\*kwargs)
 
 Extract arguments needed to satisfy the params of a callable, dealing with the
 dirty details.
@@ -2530,7 +2530,7 @@ in the remainder
 * **Returns:**
   A (param_args, param_kwargs, remaining_kwargs) tuple.
 
-### dol.signatures.extract_arguments_ignoring_remainder(params, , what_to_do_with_remainding='ignore', include_all_when_var_keywords_in_params=False, assert_no_missing_position_only_args=False, \*\*kwargs)
+### dol.signatures.extract_arguments_ignoring_remainder(params, `*`, what_to_do_with_remainding='ignore', include_all_when_var_keywords_in_params=False, assert_no_missing_position_only_args=False, \*\*kwargs)
 
 Extract arguments needed to satisfy the params of a callable, dealing with the
 dirty details.

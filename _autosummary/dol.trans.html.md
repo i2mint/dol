@@ -233,7 +233,7 @@ A function that wraps the object instance and adds aliases.
 See also, and not to be confused with `insert_aliases`, which adds aliases to
 dunder mapping methods (like `__iter__`, `__getitem__`) etc.
 
-### dol.trans.add_decoder(store_cls=None, , decoder=None, name=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.trans.add_decoder(store_cls=None, `*`, decoder=None, name=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Add a decoder layer to a store.
 
@@ -301,7 +301,7 @@ True
 >>> assert dict(v) == {'a/b': 1, 'a/c': 2}
 ```
 
-### dol.trans.add_store_method(store, , method_func, method_name=None, validator=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.trans.add_store_method(store, `*`, method_func, method_name=None, validator=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Add methods to store classes or instances
 
@@ -315,7 +315,7 @@ Add methods to store classes or instances
 * **Returns:**
   A store with the added (or modified) method
 
-### dol.trans.add_wrapper_method(wrap_cls=None, , method_name='wrapper')
+### dol.trans.add_wrapper_method(wrap_cls=None, `*`, method_name='wrapper')
 
 Decorator that adds a wrapper method (itself a decorator) to a wrapping class
 Clear?
@@ -978,7 +978,7 @@ Error with black key: "Nope, that's from the black list!"
 
 Decorator: call `func` only when `condition(*args, **kwargs)` holds, else `callback_if_condition_not_met`.
 
-### dol.trans.conditional_data_trans(store=None, , condition, data_trans, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.trans.conditional_data_trans(store=None, `*`, condition, data_trans, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Wrap `store` so that `data_trans` is applied to the read values satisfying `condition` (others pass through).
 
@@ -1021,7 +1021,7 @@ Replace `o.__setitem__` (if any) with a function raising `ValueError`.
 
 Meant for classes: on an instance, `o[k] = v` still uses the type’s method.
 
-### dol.trans.disallow_overwrites(store, , error_msg=None, disable_deletes=True)
+### dol.trans.disallow_overwrites(store, `*`, error_msg=None, disable_deletes=True)
 
 Return a subclass of `store` whose `__setitem__` raises
 `OverWritesNotAllowedError` on existing keys (`store` itself is left
@@ -1200,7 +1200,7 @@ string that merely *contains* one of the later prefixes anywhere:
 False
 ```
 
-### dol.trans.filter_regex(regex, , return_search_func=False)
+### dol.trans.filter_regex(regex, `*`, return_search_func=False)
 
 Make a filter that returns True if a string matches the given regex
 
@@ -1532,7 +1532,7 @@ With `"warn"` (the default) the write goes through, with a warning:
 
 Make a function that raises `ValueError('<functionality> is disabled')` whenever called.
 
-### dol.trans.redirect_getattr_to_getitem(cls=None, , keys_have_priority_over_attributes=False, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.trans.redirect_getattr_to_getitem(cls=None, `*`, keys_have_priority_over_attributes=False, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 A mapping decorator that redirects attribute access to \_\_getitem_\_.
 
@@ -1796,7 +1796,7 @@ Return the key as is (the default `getitem` of `mk_kv_reader_from_kv_collection`
 
 Like `ignore_if_error`, but also emit a warning (`warn_msg`) for each ignored error.
 
-### dol.trans.wrap_kvs(store=None, , wrapper=None, name=None, key_of_id=None, id_of_key=None, obj_of_data=None, data_of_obj=None, preset=None, postget=None, key_codec=None, value_codec=None, key_encoder=None, key_decoder=None, value_encoder=None, value_decoder=None, \_\_module_\_=None, outcoming_key_methods=(), outcoming_value_methods=(), ingoing_key_methods=(), ingoing_value_methods=(), \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.trans.wrap_kvs(store=None, `*`, wrapper=None, name=None, key_of_id=None, id_of_key=None, obj_of_data=None, data_of_obj=None, preset=None, postget=None, key_codec=None, value_codec=None, key_encoder=None, key_decoder=None, value_encoder=None, value_decoder=None, \_\_module_\_=None, outcoming_key_methods=(), outcoming_value_methods=(), ingoing_key_methods=(), ingoing_value_methods=(), \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Make a Store that is wrapped with the given key/val transformers.
 

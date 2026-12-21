@@ -340,7 +340,7 @@ Like `add_path_access`, it also works as a class decorator / factory:
 1
 ```
 
-### dol.store_addons.flatten(store=None, , levels=None, cache_keys=False, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.store_addons.flatten(store=None, `*`, levels=None, cache_keys=False, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Give a nested store a flat view whose keys are the `(a, b, c)` key paths.
 
@@ -435,7 +435,7 @@ Finally, you can wrap a class itself.
 ... )
 ```
 
-### dol.store_addons.flatten_store(store=None, , levels=None, cache_keys=False, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.store_addons.flatten_store(store=None, `*`, levels=None, cache_keys=False, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Give a nested store a flat view whose keys are the `(a, b, c)` key paths.
 
@@ -530,7 +530,7 @@ Finally, you can wrap a class itself.
 ... )
 ```
 
-### dol.store_addons.insert_aliases(store=None, , write=None, read=None, delete=None, list=None, count=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.store_addons.insert_aliases(store=None, `*`, write=None, read=None, delete=None, list=None, count=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Insert method aliases of CRUD operations of a store (class or instance).
 If store is a class, you’ll get a copy of the class with those methods added.
@@ -677,7 +677,7 @@ or with arguments (which you must specify as keyword arguments):
 6
 ```
 
-### dol.store_addons.insert_load_dump_aliases(store=None, , delete=None, list=None, count=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.store_addons.insert_load_dump_aliases(store=None, `*`, delete=None, list=None, count=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Insert load and dump methods, with familiar dump(obj, location) signature.
 

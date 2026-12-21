@@ -291,7 +291,7 @@ base param_comparator which requires strict equality (`eq`) for all attributes.
 * **Return type:**
   `Comparison`
 
-### dol.sig_compare.is_call_compatible_with(sig1, sig2, , param_comparator=None)
+### dol.sig_compare.is_call_compatible_with(sig1, sig2, `*`, param_comparator=None)
 
 Return True if `sig1` is compatible with `sig2`. Meaning that all valid ways
 to call `sig1` are valid for `sig2`.

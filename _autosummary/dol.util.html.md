@@ -471,7 +471,7 @@ a_func(1)
 kw_func(a=1, b=2)
 ```
 
-### dol.util.get_app_config_folder(, folder_kind='config')
+### dol.util.get_app_config_folder(`*`, folder_kind='config')
 
 Get the full path of a directory suitable for storing application-specific configs,
 (or data, or cache, or state or runtime)
@@ -500,7 +500,7 @@ On Linux, this is typically ~/.config.
 
 See [https://github.com/i2mint/i2mint/issues/1](https://github.com/i2mint/i2mint/issues/1).
 
-### dol.util.get_app_data_folder(, folder_kind='data')
+### dol.util.get_app_data_folder(`*`, folder_kind='data')
 
 Get the full path of a directory suitable for storing application-specific configs,
 (or data, or cache, or state or runtime)
@@ -906,7 +906,7 @@ generating "len"
 3
 ```
 
-### dol.util.max_common_prefix(a, , default='')
+### dol.util.max_common_prefix(a, `*`, default='')
 
 Given a list of strings (or other sliceable seq), returns the longest common prefix
 
@@ -959,7 +959,7 @@ functools.partial, but with a \_\_name_\_
 'now_partial_has_a_name'
 ```
 
-### dol.util.non_colliding_key(key, exclude, , collision_handler=None, max_attempts=10000)
+### dol.util.non_colliding_key(key, exclude, `*`, collision_handler=None, max_attempts=10000)
 
 Return a key not present in the exclude container.
 
@@ -1308,7 +1308,7 @@ Left untouched if already valid.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### dol.util.truncate_string_with_marker(s, , left_limit=15, right_limit=15, middle_marker='...')
+### dol.util.truncate_string_with_marker(s, `*`, left_limit=15, right_limit=15, middle_marker='...')
 
 Return a string with a limited length.
 

@@ -131,7 +131,7 @@ True
 ['granny', 'fuji']
 ```
 
-### dol.tools.ask_user_for_value_when_missing(store=None, , value_preprocessor=None, on_missing_msg='No such key was found. You can enter a value for it here or simply hit enter to leave the slot empty', \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.tools.ask_user_for_value_when_missing(store=None, `*`, value_preprocessor=None, on_missing_msg='No such key was found. You can enter a value for it here or simply hit enter to leave the slot empty', \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Wrap a store so if a value is missing when the user asks for it, they will be
 given a chance to enter the value they want to write.

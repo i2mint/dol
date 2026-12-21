@@ -206,11 +206,11 @@ Bases: [`ZipFilesReader`](#dol.zipfiledol.ZipFilesReader)
 Like ZipFilesReader, but the ability to write bytes (assumed to be valid bytes of
 the zip format) to a key
 
-### *class* dol.zipfiledol.ZipInfoReader(zip_file, prefix='', , open_kws=None, file_info_filt=None)
+### *class* dol.zipfiledol.ZipInfoReader(zip_file, prefix='', `*`, open_kws=None, file_info_filt=None)
 
 Bases: [`ZipReader`](#dol.zipfiledol.ZipReader)
 
-### *class* dol.zipfiledol.ZipReader(zip_file, prefix='', , open_kws=None, file_info_filt=None)
+### *class* dol.zipfiledol.ZipReader(zip_file, prefix='', `*`, open_kws=None, file_info_filt=None)
 
 Bases: [`KvReader`](dol.base.html.md#dol.base.KvReader)
 
@@ -296,7 +296,7 @@ take_everything at 0x1538999e0>)
 
 alias of [`ZipFiles`](#dol.zipfiledol.ZipFiles)
 
-### dol.zipfiledol.file_or_folder_to_zip_file(src_path, zip_filepath=None, filename=None, , compression=8, allow_overwrites=True, pwd=None)
+### dol.zipfiledol.file_or_folder_to_zip_file(src_path, zip_filepath=None, filename=None, `*`, compression=8, allow_overwrites=True, pwd=None)
 
 Zip input bytes and save to a single-file zip file.
 
@@ -335,7 +335,7 @@ will be used, so one should make `zip_pair_path_preproc` act accordingly.
 
 Removes mac junk keys from zip
 
-### dol.zipfiledol.remove_some_entries_from_zip(zip_source, keys_to_be_removed, ask_before_before_deleting=True, , remove_action='filter')
+### dol.zipfiledol.remove_some_entries_from_zip(zip_source, keys_to_be_removed, ask_before_before_deleting=True, `*`, remove_action='filter')
 
 Removes specific keys from a zip file.
 
@@ -358,7 +358,7 @@ If you want to delete with no questions asked, use currying:
 ... )
 ```
 
-### dol.zipfiledol.to_zip_file(b, zip_filepath, filename=None, , compression=8, allow_overwrites=True, pwd=None, encoding='utf-8')
+### dol.zipfiledol.to_zip_file(b, zip_filepath, filename=None, `*`, compression=8, allow_overwrites=True, pwd=None, encoding='utf-8')
 
 Zip input bytes and save to a single-file zip file.
 
@@ -368,7 +368,7 @@ Zip input bytes and save to a single-file zip file.
   * **filename** – The name/path of the zip entry we want to save to
   * **encoding** – In case the input is str, the encoding to use to convert to bytes
 
-### dol.zipfiledol.zip_compress(b, filename='some_bytes', , compression=8, allowZip64=True, compresslevel=None, strict_timestamps=True, encoding='utf-8')
+### dol.zipfiledol.zip_compress(b, filename='some_bytes', `*`, compression=8, allowZip64=True, compresslevel=None, strict_timestamps=True, encoding='utf-8')
 
 Compress input bytes, returning the compressed bytes
 
@@ -399,7 +399,7 @@ True
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### dol.zipfiledol.zip_decompress(b, , allowZip64=True, compresslevel=None, strict_timestamps=True)
+### dol.zipfiledol.zip_decompress(b, `*`, allowZip64=True, compresslevel=None, strict_timestamps=True)
 
 Decompress input bytes of a single file zip, returning the uncompressed bytes
 

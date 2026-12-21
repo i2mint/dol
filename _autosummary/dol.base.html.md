@@ -319,7 +319,7 @@ Get the first (key, value) pair
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-#### *classmethod* wrap(obj, class_trans=None, , delegation_attr='store')
+#### *classmethod* wrap(obj, class_trans=None, `*`, delegation_attr='store')
 
 Wrap a `obj` (type or instance) with `delegator`.
 
@@ -482,7 +482,17 @@ and the other that is applied after (to the obj).
 
 Recipes:
 
-#### *classmethod* wrap(obj, class_trans=None, , delegation_attr='stream')
+```rst
+_pre_iter: involving itertools.islice to skip header lines
+
+_pre_iter: involving enumerate to get line indices in stream iterator
+
+_pre_iter = functools.partial(map, line_pre_proc_func) to preprocess all lines with line_pre_proc_func
+
+_pre_iter: include filter before obj
+```
+
+#### *classmethod* wrap(obj, class_trans=None, `*`, delegation_attr='stream')
 
 Wrap a `obj` (type or instance) with `delegator`.
 

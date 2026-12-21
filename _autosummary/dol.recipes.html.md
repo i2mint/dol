@@ -7,7 +7,7 @@ Recipes using dol
 | [`search_paths`](#dol.recipes.search_paths)(pkv_filt, d, \*[, leafs_only, ...])   | Walk a dict, yielding paths to values that pass the `pkv_filt`   |
 |-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------|
 
-### dol.recipes.search_paths(pkv_filt, d, , leafs_only=True, breadth_first=False)
+### dol.recipes.search_paths(pkv_filt, d, `*`, leafs_only=True, breadth_first=False)
 
 Walk a dict, yielding paths to values that pass the `pkv_filt`
 

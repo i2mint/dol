@@ -26,7 +26,7 @@ Main entry points:
 | [`KeysReader`](#dol.explicit.KeysReader)(src, key_collection, getter, \*[, ...]) | Mapping defined by keys with a getter function that gets values from keys.                                                                              |
 | `ObjDumper`(save_data_to_key[, data_of_obj])                                                        |                                                                                                                                                         |
 
-### *class* dol.explicit.ExplicitKeyMap(, key_of_id=None, id_of_key=None)
+### *class* dol.explicit.ExplicitKeyMap(`*`, key_of_id=None, id_of_key=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

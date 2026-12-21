@@ -78,7 +78,7 @@ The content written by [`write_content_addressed()`](#dol.atomic.write_content_a
 Whether a [`LockedAppender`](#dol.atomic.LockedAppender) keeps its file open between appends. Not on
 Windows: an open handle there makes the `os.replace` of a compaction fail.
 
-### *class* dol.atomic.FileLock(path, , sidecar='.lock', poll_interval=0.001)
+### *class* dol.atomic.FileLock(path, `*`, sidecar='.lock', poll_interval=0.001)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -138,7 +138,7 @@ Bases: [`WriteConflict`](#dol.atomic.WriteConflict)
 
 A create-once key already holds different content (`expected` is `None`).
 
-### *class* dol.atomic.LockedAppender(path, , lock=None, line_end=None, keep_handle=True)
+### *class* dol.atomic.LockedAppender(path, `*`, lock=None, line_end=None, keep_handle=True)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -234,7 +234,7 @@ A conditional write found a stored version other than the expected one.
 read (`None`: nothing stored), `actual` the version found (`None`: nothing
 stored).
 
-### dol.atomic.atomic_delete(path, , retry=Retry(on=(), attempts=7, backoff_s=0.01))
+### dol.atomic.atomic_delete(path, `*`, retry=Retry(on=(), attempts=7, backoff_s=0.01))
 
 Remove the file `path`: `retry(os.unlink, path)`, the delete counterpart
 of [`atomic_write()`](#dol.atomic.atomic_write).
@@ -256,7 +256,7 @@ False
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### dol.atomic.atomic_write(path, data, , fsync=False, perms=None, retry=Retry(on=(), attempts=7, backoff_s=0.01))
+### dol.atomic.atomic_write(path, data, `*`, fsync=False, perms=None, retry=Retry(on=(), attempts=7, backoff_s=0.01))
 
 Write `data` to `path` atomically (temp file in the same folder, then `os.replace`).
 
@@ -300,7 +300,7 @@ RuntimeError: producer died
 (b'xy', ['a'])
 ```
 
-### dol.atomic.create_once(path, data, , lock=None, warn_unlocked=True, fsync=False, perms=None, retry=Retry(on=(), attempts=7, backoff_s=0.01))
+### dol.atomic.create_once(path, data, `*`, lock=None, warn_unlocked=True, fsync=False, perms=None, retry=Retry(on=(), attempts=7, backoff_s=0.01))
 
 Write `data` to `path` only if nothing is there; `True` when created.
 
@@ -322,7 +322,7 @@ dol.atomic.KeyConflict: ...: already written with different content
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### dol.atomic.file_lock(path, , sidecar='.lock', poll_interval=0.001)
+### dol.atomic.file_lock(path, `*`, sidecar='.lock', poll_interval=0.001)
 
 Hold an exclusive advisory lock on `path`’s sidecar (see [`FileLock`](#dol.atomic.FileLock));
 yields whether it is held.
@@ -344,7 +344,7 @@ deadlock); use one section.
 (True, True)
 ```
 
-### dol.atomic.interrupted_writes(folder, , pattern=re.compile('\\\\..+\\\\.[0-9a-f]{8}\\\\.tmp', re.DOTALL), recursive=False)
+### dol.atomic.interrupted_writes(folder, `*`, pattern=re.compile('\\\\..+\\\\.[0-9a-f]{8}\\\\.tmp', re.DOTALL), recursive=False)
 
 The temp files writes killed mid-way left in `folder`: sorted absolute paths
 (`str`; `..` is not collapsed, so each names the file found) of the regular

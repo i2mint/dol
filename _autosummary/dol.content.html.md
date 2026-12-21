@@ -105,7 +105,7 @@ True
 True
 ```
 
-#### add(data, , mime_type=None, name=None)
+#### add(data, `*`, mime_type=None, name=None)
 
 Write `data` under its content hash (idempotent); return a [`ContentRef`](#dol.content.ContentRef).
 
@@ -290,7 +290,7 @@ False
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### dol.content.put_content(store, item_id, data, , field='content', mime_type=None, name=None)
+### dol.content.put_content(store, item_id, data, `*`, field='content', mime_type=None, name=None)
 
 Location-addressed write: store `data` under a caller-supplied `item_id`.
 

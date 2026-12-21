@@ -116,7 +116,7 @@ The bytes of one content field of record `id`.
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### *class* dol.records.Capabilities(, can_create=True, can_update=True, can_delete=True, can_bulk_update=True, can_bulk_delete=True, can_upsert=False, server_sort=False, server_filter=False, server_search=False, server_pagination=False, filter_operators=None, pagination_style='offset', realtime=False, bifurcated=False, content_fields=())
+### *class* dol.records.Capabilities(`*`, can_create=True, can_update=True, can_delete=True, can_bulk_update=True, can_bulk_delete=True, can_upsert=False, server_sort=False, server_filter=False, server_search=False, server_pagination=False, filter_operators=None, pagination_style='offset', realtime=False, bifurcated=False, content_fields=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -139,7 +139,7 @@ CRUD + query over a collection of records (zodal `DataProvider`, sync).
 * **Type:**
   zodal’s filter operators
 
-### *class* dol.records.ListParams(, sort=(), filter=None, search=None, pagination=None)
+### *class* dol.records.ListParams(`*`, sort=(), filter=None, search=None, pagination=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -159,7 +159,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One page of records and the total number matching (before paging).
 
-### *class* dol.records.MappingProvider(store, , id_field='id', new_id=None, search_fields=None)
+### *class* dol.records.MappingProvider(store, `*`, id_field='id', new_id=None, search_fields=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -242,7 +242,7 @@ The analog of `dol.wrap_kvs()` for records.
 'x,y'
 ```
 
-### dol.records.apply_query(records, params=None, , search_fields=None, skip=())
+### dol.records.apply_query(records, params=None, `*`, search_fields=None, skip=())
 
 Filter, search, sort and page `records` client-side (zodal `applyQuery`).
 

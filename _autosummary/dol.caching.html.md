@@ -206,7 +206,7 @@ property_method called
 2
 ```
 
-### dol.caching.cache_this(func=None, , cache=None, key=None, pre_cache=False, as_property=None, ignore=None, serialize=None, deserialize=None)
+### dol.caching.cache_this(func=None, `*`, cache=None, key=None, pre_cache=False, as_property=None, ignore=None, serialize=None, deserialize=None)
 
 Unified caching decorator for properties and methods with persistent storage support.
 
@@ -558,7 +558,7 @@ b'\x80\x04K*.'
 >>> # == b'\x80\x04K*.'
 ```
 
-### dol.caching.cached_method(func=None, , maxsize=128, typed=False)
+### dol.caching.cached_method(func=None, `*`, maxsize=128, typed=False)
 
 A decorator to cache the result of a method, ignoring the first argument (usually `self`).
 
@@ -595,7 +595,7 @@ Computing 1.0 + 2.0
 3.0
 ```
 
-### dol.caching.lru_cache_method(func=None, , maxsize=128, typed=False)
+### dol.caching.lru_cache_method(func=None, `*`, maxsize=128, typed=False)
 
 A decorator to cache the result of a method, ignoring the first argument
 (usually `self`).

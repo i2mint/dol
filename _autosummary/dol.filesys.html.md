@@ -85,13 +85,13 @@ Main entry points:
 | [`KeyValidationError`](#dol.filesys.KeyValidationError)   | A `KeyError` for keys that fail a file-system store's validation.   |
 |-----------------------------------------------------------------------|---------------------------------------------------------------------|
 
-### *class* dol.filesys.DirCollection(rootdir, subpath='', pattern_for_field=None, max_levels=None, , include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
+### *class* dol.filesys.DirCollection(rootdir, subpath='', pattern_for_field=None, max_levels=None, `*`, include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
 
 Bases: [`FileSysCollection`](#dol.filesys.FileSysCollection)
 
 Collection of the directory paths under `rootdir`.
 
-### *class* dol.filesys.DirReader(rootdir, subpath='', pattern_for_field=None, max_levels=None, , include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
+### *class* dol.filesys.DirReader(rootdir, subpath='', pattern_for_field=None, max_levels=None, `*`, include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
 
 Bases: [`DirCollection`](#dol.filesys.DirCollection), [`KvReader`](dol.base.html.md#dol.base.KvReader)
 
@@ -114,13 +114,13 @@ Bases: [`FileCollection`](#dol.filesys.FileCollection), [`KvReader`](dol.base.ht
 
 Reader mapping file paths under `rootdir` to the files’ bytes.
 
-### *class* dol.filesys.FileCollection(rootdir, subpath='', pattern_for_field=None, max_levels=None, , include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
+### *class* dol.filesys.FileCollection(rootdir, subpath='', pattern_for_field=None, max_levels=None, `*`, include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
 
 Bases: [`FileSysCollection`](#dol.filesys.FileSysCollection)
 
 Collection of the file paths under `rootdir`.
 
-### *class* dol.filesys.FileInfoReader(rootdir, subpath='', pattern_for_field=None, max_levels=None, , include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
+### *class* dol.filesys.FileInfoReader(rootdir, subpath='', pattern_for_field=None, max_levels=None, `*`, include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
 
 Bases: [`FileCollection`](#dol.filesys.FileCollection), [`KvReader`](dol.base.html.md#dol.base.KvReader)
 
@@ -151,7 +151,7 @@ silently depends on an ambient environment variable isn’t really specified. Th
 also matches how `FileStringPersister` writes (below), so a round trip is safe
 regardless of which locale reads or writes.
 
-### *class* dol.filesys.FileSysCollection(rootdir, subpath='', pattern_for_field=None, max_levels=None, , include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
+### *class* dol.filesys.FileSysCollection(rootdir, subpath='', pattern_for_field=None, max_levels=None, `*`, include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
 
 Bases: [`Collection`](dol.base.html.md#dol.base.Collection)
 
@@ -296,7 +296,7 @@ A store of pickles
 
 alias of [`PickleFiles`](#dol.filesys.PickleFiles)
 
-### *class* dol.filesys.PickleStores(rootdir, subpath='', pattern_for_field=None, max_levels=None, , include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
+### *class* dol.filesys.PickleStores(rootdir, subpath='', pattern_for_field=None, max_levels=None, `*`, include_hidden=False, assert_rootdir_existence=False, allow_escape=False)
 
 Bases: [`PrefixRelativizationMixin`](dol.paths.html.md#dol.paths.PrefixRelativizationMixin), [`Store`](dol.base.html.md#dol.base.Store)
 
@@ -399,7 +399,7 @@ True
 >>> shutil.rmtree(temp_dir)  # Cleanup
 ```
 
-### dol.filesys.dir_made(directory, , verbose=False)
+### dol.filesys.dir_made(directory, `*`, verbose=False)
 
 Context manager: make `directory` (and its missing ancestors) for a write.
 
@@ -427,7 +427,7 @@ top-down, as a tuple of `str`.
 2
 ```
 
-### dol.filesys.dotdot_resolves_lexically(path, , base='')
+### dol.filesys.dotdot_resolves_lexically(path, `*`, base='')
 
 Whether every `..` in `path` undoes the segment before it, as
 `os.path.normpath` assumes.
@@ -453,7 +453,7 @@ True
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### dol.filesys.ensure_dir(dirpath, , max_dirs_to_make=None, verbose=False)
+### dol.filesys.ensure_dir(dirpath, `*`, max_dirs_to_make=None, verbose=False)
 
 Ensure that a directory exists, creating it if necessary.
 
@@ -497,7 +497,7 @@ Recursively generates filepaths of folder (and subfolders, etc.) up to a given l
 
 Expand a leading `~`, or make a leading `.` path absolute; other paths are returned as is.
 
-### dol.filesys.mk_dirs_if_missing(store_cls=None, , max_dirs_to_make=None, verbose=False, key_condition=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
+### dol.filesys.mk_dirs_if_missing(store_cls=None, `*`, max_dirs_to_make=None, verbose=False, key_condition=None, \_\_module_\_=None, \_\_name_\_=None, \_\_qualname_\_=None, \_\_doc_\_=None, \_\_annotations_\_=None, \_\_defaults_\_=None, \_\_kwdefaults_\_=None)
 
 Store decorator that will make the store create directories on write as
 needed.
@@ -512,7 +512,7 @@ key leaves no stray folder behind (i2mint/dol#122). (A concurrent writer that ha
 just seen such a directory exist can still lose it to this cleanup: its write then
 fails like any write to a missing directory.)
 
-### dol.filesys.mk_dirs_if_missing_preset(self, k, v, , max_dirs_to_make=None, verbose=False)
+### dol.filesys.mk_dirs_if_missing_preset(self, k, v, `*`, max_dirs_to_make=None, verbose=False)
 
 Preset function that will make the store create directories on write as needed.
 
@@ -527,14 +527,14 @@ one leaving `rootdir`, #107) never gets a directory, and the write raises for it
 the write fail, to remove the directories it made for a key a layer below rejects,
 i2mint/dol#122.)
 
-### dol.filesys.mk_json_bytes_wrap(, loads_kwargs=None, dumps_kwargs=None)
+### dol.filesys.mk_json_bytes_wrap(`*`, loads_kwargs=None, dumps_kwargs=None)
 
 Make a `wrap_kvs` value-codec wrapper for JSON, with kwargs for `json.loads`/`json.dumps`.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)
 
-### dol.filesys.mk_pickle_bytes_wrap(, loads_kwargs=None, dumps_kwargs=None)
+### dol.filesys.mk_pickle_bytes_wrap(`*`, loads_kwargs=None, dumps_kwargs=None)
 
 Make a `wrap_kvs` value-codec wrapper for pickle, with kwargs for `pickle.loads`/`pickle.dumps`.
 

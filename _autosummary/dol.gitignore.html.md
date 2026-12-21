@@ -21,7 +21,7 @@ should stay local.
 | [`gitignore_matcher`](#dol.gitignore.gitignore_matcher)(lines, \*[, dirs])   | `key -> bool`: whether any of `lines` (`.gitignore` lines) covers the relative POSIX path `key`, by git's rules.   |
 |-----------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
 
-### dol.gitignore.gitignore_matcher(lines, , dirs=None)
+### dol.gitignore.gitignore_matcher(lines, `*`, dirs=None)
 
 `key -> bool`: whether any of `lines` (`.gitignore` lines) covers the
 relative POSIX path `key`, by git’s rules.

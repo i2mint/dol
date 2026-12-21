@@ -177,7 +177,7 @@ was moved to pypi package: guide.
 
 pip install guide
 
-#### update(\*\*F) → None.  Update D from mapping/iterable E and F.
+#### update(`[E]`\*\*F) → None.  Update D from mapping/iterable E and F.
 
 If E present and has a .keys() method, does:     for k in E.keys(): D[k] = E[k]
 If E present and lacks .keys() method, does:     for (k, v) in E: D[k] = v
@@ -194,7 +194,7 @@ Bases: [`Store`](dol.base.html.md#dol.base.Store)
 SequenceKvReader but with keys cached. Use this one if you will perform multiple
 accesses to only some of the keys of the store
 
-#### update(\*\*F) → None.  Update D from mapping/iterable E and F.
+#### update(`[E]`\*\*F) → None.  Update D from mapping/iterable E and F.
 
 If E present and has a .keys() method, does:     for k in E.keys(): D[k] = E[k]
 If E present and lacks .keys() method, does:     for (k, v) in E: D[k] = v
@@ -211,7 +211,7 @@ Bases: [`CachedSequenceKvReader`](#dol.sources.CachedSequenceKvReader)
 SequenceKvReader but with the whole mapping cached as a dict. Use this one if
 you will perform multiple accesses to the store
 
-### *class* dol.sources.CascadedStores(stores, default=None, , get_existing_values_only=False, need_to_set_all_stores=False, ignore_non_existing_store_keys=False, \*\*kwargs)
+### *class* dol.sources.CascadedStores(stores, default=None, `*`, get_existing_values_only=False, need_to_set_all_stores=False, ignore_non_existing_store_keys=False, \*\*kwargs)
 
 Bases: [`Store`](dol.base.html.md#dol.base.Store)
 
@@ -368,7 +368,7 @@ kwargs.
 
 alias of [`Attrs`](#dol.sources.Attrs)
 
-### *class* dol.sources.FanoutPersister(stores, default=None, , get_existing_values_only=False, need_to_set_all_stores=False, ignore_non_existing_store_keys=False, \*\*kwargs)
+### *class* dol.sources.FanoutPersister(stores, default=None, `*`, get_existing_values_only=False, need_to_set_all_stores=False, ignore_non_existing_store_keys=False, \*\*kwargs)
 
 Bases: [`FanoutReader`](#dol.sources.FanoutReader), [`KvPersister`](dol.base.html.md#dol.base.KvPersister)
 
@@ -501,7 +501,7 @@ False
 False
 ```
 
-### *class* dol.sources.FanoutReader(stores, default=None, , get_existing_values_only=False)
+### *class* dol.sources.FanoutReader(stores, default=None, `*`, get_existing_values_only=False)
 
 Bases: [`KvReader`](dol.base.html.md#dol.base.KvReader)
 

@@ -56,7 +56,7 @@ False
 
 The longest file name most file systems store, in bytes.
 
-### *class* dol.key_checks.StrictKeys(store, , check)
+### *class* dol.key_checks.StrictKeys(store, `*`, check)
 
 Bases: [`Store`](dol.base.html.md#dol.base.Store)
 
@@ -66,14 +66,14 @@ A store whose keys are checked first: see [`strict_keys()`](#dol.key_checks.stri
 
 Names Windows reserves for devices, with or without an extension.
 
-### dol.key_checks.empty_or_dot_segment(segment, , windows=False)
+### dol.key_checks.empty_or_dot_segment(segment, `*`, windows=False)
 
 Refuse an empty segment (`a//b`, a trailing separator) and `.` / `..`.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### dol.key_checks.hidden_name(segment, , windows=False)
+### dol.key_checks.hidden_name(segment, `*`, windows=False)
 
 Refuse a hidden name: `Files` skips it when iterating (unless `include_hidden`).
 
@@ -109,21 +109,21 @@ separator has an empty first segment and is refused.
 * **Return type:**
   [`StrictKeys`](#dol.key_checks.StrictKeys)
 
-### dol.key_checks.temp_file_shape(segment, , windows=False)
+### dol.key_checks.temp_file_shape(segment, `*`, windows=False)
 
 Refuse a name shaped like an `atomic_write` temp file.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### dol.key_checks.unstorable_name(segment, , windows=False)
+### dol.key_checks.unstorable_name(segment, `*`, windows=False)
 
 Refuse control characters (including NUL) and names over [`MAX_NAME_BYTES`](#dol.key_checks.MAX_NAME_BYTES).
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### dol.key_checks.windows_unsafe(segment, , windows=False)
+### dol.key_checks.windows_unsafe(segment, `*`, windows=False)
 
 Refuse reserved device names and characters Windows cannot store (when `windows`).
 

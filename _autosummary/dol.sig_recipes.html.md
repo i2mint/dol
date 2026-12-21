@@ -270,7 +270,7 @@ attributes (like name).
 #### SEE ALSO
 `i2.signatures.kind_forgiving_func`
 
-### dol.sig_recipes.ch_variadics_to_non_variadic_kind(func, , ch_variadic_keyword_to_keyword=True)
+### dol.sig_recipes.ch_variadics_to_non_variadic_kind(func, `*`, ch_variadic_keyword_to_keyword=True)
 
 A decorator that will change a VAR_POSITIONAL (`*args`) argument to a tuple (args)
 argument of the same name.
@@ -419,7 +419,7 @@ try/catches:
 If robust is set to True, `has_signature` will use `Sig` to get the signature,
 so will return True in most cases.
 
-### dol.sig_recipes.insert_annotations(s, , , return_annotation, \*\*annotations)
+### dol.sig_recipes.insert_annotations(s, `/`, `*`, return_annotation, \*\*annotations)
 
 Insert annotations in a signature.
 (Note: not really insert but returns a copy of input signature)
@@ -544,7 +544,7 @@ See examples below:
 <Sig (a=1, b=2, c=3, *, x: int, y=2, z=3, **extra_apple_options)>
 ```
 
-### dol.sig_recipes.set_signature_of_func(func, parameters, , return_annotation, \_\_validate_parameters_\_=True)
+### dol.sig_recipes.set_signature_of_func(func, parameters, `*`, return_annotation, \_\_validate_parameters_\_=True)
 
 Set the signature of a function, with sugar.
 
@@ -587,7 +587,7 @@ Set the signature of a function, with sugar.
 <Signature (**kws) -> str>
 ```
 
-### dol.sig_recipes.sig_to_dataclass(sig, , cls_name=None, bases=(), module=None, \*\*kwargs)
+### dol.sig_recipes.sig_to_dataclass(sig, `*`, cls_name=None, bases=(), module=None, \*\*kwargs)
 
 Make a `class` (through `make_dataclass`) from the given signature.
 
@@ -627,7 +627,7 @@ Would also work with any of these (and more):
 but it’s advised to only use this convenience in extreme mode.
 Choosing your own name might make for a safer future if you’re reusing your class.
 
-### dol.sig_recipes.tuple_the_args(func, , ch_variadic_keyword_to_keyword=False)
+### dol.sig_recipes.tuple_the_args(func, `*`, ch_variadic_keyword_to_keyword=False)
 
 A decorator that will change a VAR_POSITIONAL (\*args) argument to a tuple (args)
 argument of the same name.
