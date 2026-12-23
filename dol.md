@@ -1,4 +1,4 @@
-> built 2026-12-21 17:46 UTC from 93f8d4c (master) · dol 0.4.13. Details: build_info.json
+> built 2026-12-23 15:15 UTC from 69a2b96 (master) · dol 0.4.14. Details: build_info.json
 
 # index.html.md
 
@@ -18575,7 +18575,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-21 17:46 UTC** from commit 93f8d4c on branch master, for **dol 0.4.13** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:15 UTC** from commit 69a2b96 on branch master, for **dol 0.4.14** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -18584,9 +18584,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 93f8d4c006273bf6d3e3ebe17abb2c0891771a2b |
+| Commit              | 69a2b96d70b97c7e079d3ae0dd20009a40d7aa5e |
 | Branch              | master                                   |
-| Tags at this commit | 0.4.13                                   |
+| Tags at this commit | 0.4.14                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/dol            |
 
@@ -18595,9 +18595,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/dol                                                                    |
-| Run          | 50861007514                                                                   |
+| Run          | 51365747423                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | a6e96667431777ec2f310aee7bc6725cf4d29074 (in the history of the built commit) |
+| Event commit | 9a6a92742c8ee0fe1b556700400a9e89627244dc (in the history of the built commit) |
 
 ## Tools
 
@@ -18622,13 +18622,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.4.13, the same as the documented version.
+Latest release: 0.4.14, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 93f8d4c006273bf6d3e3ebe17abb2c0891771a2b
+git checkout 69a2b96d70b97c7e079d3ae0dd20009a40d7aa5e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
