@@ -2087,7 +2087,7 @@ class KeyTemplate:
 
     def match_str(self, s: str) -> bool:
         r"""
-        Returns True iff the string matches the template.
+        Returns True iff the whole string matches the template.
 
         >>> st = KeyTemplate(
         ...     r'root/{}/v_{ver:03.0f:\d+}.json', from_str_funcs={'ver': int},
@@ -2096,8 +2096,10 @@ class KeyTemplate:
         True
         >>> st.match_str('this/does/not_match')
         False
+        >>> st.match_str('root/life/v_042.json.bak')
+        False
         """
-        return self._regex.match(s) is not None
+        return self._regex.fullmatch(s) is not None
 
     def match_dict(self, params: dict) -> bool:
         return self.match_str(self.dict_to_str(params))

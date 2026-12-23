@@ -398,3 +398,18 @@ def test_flatten_dict_and_leaf_paths_share_one_notion_of_nested():
     # and visit_nested is explicit on both
     only_dicts = lambda x: type(x) is dict  # noqa: E731
     assert leaf_paths({"a": OrderedDict(b=1)}, visit_nested=only_dicts) == {"a": "a"}
+
+
+def test_key_template_filter_keeps_only_whole_key_matches():
+    template = KeyTemplate("{name}.json")
+    store = {"a.json": 1, "a.json.bak": 2, "b.jsonl": 3, "c.json": 4}
+    assert sorted(template.filt_iter("str")(store)) == ["a.json", "c.json"]
+    names = template.key_codec("single")(template.filt_iter("str")(store))
+    assert sorted(names.items()) == [("a", 1), ("c", 4)]
+    assert not template.match_str("a.json\n")
+
+
+def test_key_template_field_filters_match_whole_keys():
+    template = KeyTemplate(r"v_{version:d:\d+}", from_str_funcs={"version": int})
+    assert template.match_str("v_12") and not template.match_str("v_12x")
+    assert template.match_dict({"version": 12}) and template.match_tuple((12,))
