@@ -398,3 +398,30 @@ def test_flatten_dict_and_leaf_paths_share_one_notion_of_nested():
     # and visit_nested is explicit on both
     only_dicts = lambda x: type(x) is dict  # noqa: E731
     assert leaf_paths({"a": OrderedDict(b=1)}, visit_nested=only_dicts) == {"a": "a"}
+
+
+def test_key_template_filter_keeps_only_whole_key_matches():
+    template = KeyTemplate("{name}.json")
+    store = {"a.json": 1, "a.json.bak": 2, "b.jsonl": 3, "c.json": 4}
+    assert sorted(template.filt_iter("str")(store)) == ["a.json", "c.json"]
+    names = template.key_codec("single")(template.filt_iter("str")(store))
+    assert sorted(names.items()) == [("a", 1), ("c", 4)]
+    assert not template.match_str("a.json\n")
+
+
+def test_key_template_field_filters_match_whole_keys():
+    template = KeyTemplate(r"v_{version:d:\d+}", from_str_funcs={"version": int})
+    assert template.match_str("v_12") and not template.match_str("v_12x")
+    assert template.match_dict({"version": 12}) and template.match_tuple((12,))
+
+
+def test_key_template_parses_what_its_filter_accepts_as_a_whole():
+    template = KeyTemplate(r"{name}.{ext::js|json}")
+    store = {"a.json": 1, "b.js": 2, "c.json.bak": 3}
+    parsed = template.key_codec("tuple")(template.filt_iter("str")(store))
+    assert sorted(parsed.items()) == [(("a", "json"), 1), (("b", "js"), 2)]
+
+
+def test_key_template_still_parses_a_string_that_goes_on_after_the_template():
+    template = KeyTemplate("pull/{number}", dflt_pattern=r"\d+")
+    assert template.str_to_dict("pull/12/files") == {"number": "12"}
