@@ -13,7 +13,10 @@ Main entry points:
     b'hello'
 """
 
+import copy
 import os
+import shutil
+import tempfile
 from pathlib import Path
 from io import BytesIO
 from functools import partial, wraps
@@ -650,7 +653,7 @@ ZipFileStreamsReader.__doc__ = (
     """Like ZipFilesReader, but objects returned are file streams instead."""
 )
 
-from dol.errors import OverWritesNotAllowedError
+from dol.errors import DeletionsNotAllowed, OverWritesNotAllowedError
 
 
 class OverwriteNotAllowed(FileExistsError, OverWritesNotAllowedError): ...
@@ -861,12 +864,18 @@ class ZipFiles(KvPersister):
                     return fp.write(v)
 
     def __delitem__(self, k):
-        try:
-            os.system(f"zip -d {self.zip_filepath} {k}")
-        except Exception as e:
-            raise KeyError(f"{e.__class__}: {e.args}")
-        # raise NotImplementedError("zipfile, the backend of ZipFiles, doesn't support deletion,
-        # so neither will we.")
+        """Remove the entry ``k`` by rewriting the archive without it.
+
+        The other entries (with their metadata) and the archive comment are copied
+        into a new file beside the archive, which then replaces it in one step: if
+        anything fails on the way, the archive is left as it was. Raises ``KeyError``
+        when there is no entry ``k``.
+        """
+        if self.zip_writer_opened:
+            raise DeletionsNotAllowed(
+                f"When using the context mode, you're not allowed to delete a key: {k}"
+            )
+        _rewrite_zip_without(self.zip_filepath, k, **self._zipfile_init_kw)
 
     def open(self):
         self.zip_writer = ZipFile(self.zip_filepath, mode="a", **self._zipfile_init_kw)
@@ -886,6 +895,63 @@ class ZipFiles(KvPersister):
 
 
 ZipStore = ZipFiles  # back-compatibility alias
+
+
+def _rewrite_zip_without(zip_filepath, k, **zipfile_init_kw):
+    """Replace the archive at ``zip_filepath`` by a copy without the entry ``k``.
+
+    The other entries are streamed, with their ``ZipInfo``, into a temporary file in
+    the same folder, which is flushed to disk and moved over the archive with
+    ``os.replace`` (atomic) once the archive is closed (Windows will not replace an
+    open file): a failure leaves the archive unchanged. A symbolic link is followed,
+    so the archive it points to is the one rewritten. A read-only archive is refused.
+    The new file keeps the archive's permission mode, not its owner or hard links;
+    an archive holding an entry zipfile cannot decompress cannot be rewritten.
+    """
+    zip_filepath = os.path.realpath(zip_filepath)
+    if not os.path.isfile(zip_filepath) or os.path.getsize(zip_filepath) == 0:
+        raise KeyError(k)
+    if not os.access(zip_filepath, os.W_OK):
+        raise PermissionError(f"The archive is read-only: {zip_filepath}")
+    folder = os.path.dirname(zip_filepath)
+    tmp = None
+    try:
+        with ZipFile(zip_filepath, mode="r") as src:
+            infos = src.infolist()
+            if not any(info.filename == k for info in infos):
+                raise KeyError(k)
+            kept = [info for info in infos if info.filename != k]
+            if any(info.flag_bits & 0x1 for info in kept):
+                raise NotImplementedError(
+                    "Deleting from an archive with encrypted entries is not "
+                    "supported: zipfile cannot write them back encrypted."
+                )
+            fd, tmp = tempfile.mkstemp(dir=folder, prefix=".", suffix=".zip.tmp")
+            with os.fdopen(fd, "wb") as fp:
+                with ZipFile(fp, mode="w", **zipfile_init_kw) as dst:
+                    for info in kept:
+                        _copy_zip_entry(src, dst, info)
+                    dst.comment = src.comment
+                fp.flush()
+                os.fsync(fp.fileno())
+        shutil.copymode(zip_filepath, tmp)
+        os.replace(tmp, zip_filepath)
+    except BaseException:
+        if tmp is not None and os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+
+
+def _copy_zip_entry(src, dst, info):
+    """Copy one entry from the ``src`` to the ``dst`` ZipFile, streaming its data."""
+    out = copy.copy(info)  # dst sets offsets and sizes on it: leave src's alone
+    if info.is_dir():
+        dst.writestr(out, b"")
+        return
+    with src.open(info) as reader, dst.open(out, mode="w") as writer:
+        shutil.copyfileobj(reader, writer)
+
+
 PathString = str
 PathFilterFunc = Callable[[PathString], bool]
 
