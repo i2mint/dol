@@ -747,37 +747,51 @@ class Pipe:
         return named_funcs
 
     def __call__(self, *args, **kwargs):
+        i, out = 0, None
         try:
             out = self.first_func(*args, **kwargs)
-        except Exception as e:
-            raise self._mk_pipe_call_error(e, 0, None, args, kwargs) from e
-        try:  # first call has no exeption handling, but subsequent calls do
             for i, func in enumerate(self.other_funcs, 1):
                 out = func(out)
-        except Exception as e:
-            raise self._mk_pipe_call_error(e, i, out, args, kwargs) from e
+        except Exception as error:
+            self._add_pipe_call_context(error, i, out, args, kwargs)
+            raise
         return out
 
-    def _mk_pipe_call_error(self, error_obj, i, out, args, kwargs):
-        msg = f"Error calling function {self._func_info_str(i)}\n"
-        out_str = f"{out}"
-        msg += f"on input {truncate_string_with_marker(out_str)}\n"
-        msg += "which was the output of previous function "
-        msg += f"\t{self._func_info_str(i - 1)}\n"
-        args_str = ", ".join(map(str, args))
-        kwargs_str = ", ".join(f"{k}={v}" for k, v in kwargs.items())
-        msg += f"The error was cause by calling {self} on ({args_str}, {kwargs_str})\n"
-        msg += f"Error was: {error_obj}"
-        new_error_obj = type(error_obj)(msg)
-        new_error_obj.error_context = {
-            "Pipe": self,
-            "args": args,
-            "kwargs": kwargs,
-            "func_index": i,
-            "func": self.funcs[i],
-            "func_input": out,
-        }
-        return new_error_obj
+    def _add_pipe_call_context(self, error_obj, i, out, args, kwargs):
+        """Add where the pipe failed to the step's own error, which is re-raised as is.
+
+        The error keeps its type, message and attributes, so ``except
+        json.JSONDecodeError`` matches. The context goes in ``error_obj.error_context``
+        and, on Python 3.11 and later, in a note shown with the traceback. In nested
+        pipes ``error_context`` is the innermost one, where the step failed; every pipe
+        adds its note. (Like ``i2.Pipe``, and for the first function too.) An error
+        *object* that is raised again later keeps the context of its first failure.
+        """
+        try:  # nothing here may replace the real error (a broken repr, a frozen error)
+            context = {
+                "Pipe": self,
+                "args": args,
+                "kwargs": kwargs,
+                "func_index": i,
+                "func": self.funcs[i],
+                "func_input": out,
+            }
+            if "error_context" not in vars(error_obj):  # keep the innermost pipe's
+                error_obj.error_context = context
+            if hasattr(error_obj, "add_note"):  # Python 3.11+
+                msg = f"Error calling function {self._func_info_str(i)}\n"
+                if i > 0:
+                    msg += f"on input {truncate_string_with_marker(f'{out}')}\n"
+                    msg += "which was the output of previous function "
+                    msg += f"\t{self._func_info_str(i - 1)}\n"
+                inputs = [f"{a}" for a in args] + [f"{k}={v}" for k, v in kwargs.items()]
+                inputs_str = ", ".join(map(truncate_string_with_marker, inputs))
+                msg += f"The error was caused by calling {self} on ({inputs_str})"
+                error_obj.add_note(
+                    truncate_string_with_marker(msg, left_limit=600, right_limit=300)
+                )
+        except Exception:
+            pass
 
     def _func_info_str(self, i):
         func = self.funcs[i]
