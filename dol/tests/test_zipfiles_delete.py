@@ -29,16 +29,17 @@ def test_names_are_plain_names(tmp_path):
     folder = tmp_path / "with space; and $dollar"
     folder.mkdir()
     marker = tmp_path / "marker"
+    target = marker.as_posix()  # zipfile stores a backslash in a name as "/"
     names = {
         "*": b"star",
         "keep-1.txt": b"1",
         "keep-2.txt": b"2",
-        f"x; touch {marker}": b"semi",
+        f"x; touch {target}": b"semi",
         "$(echo hi).txt": b"subst",
     }
     z = _zip(folder / "a b.zip", names)
     del z["*"]
-    del z[f"x; touch {marker}"]
+    del z[f"x; touch {target}"]
     del z["$(echo hi).txt"]
     assert sorted(z) == ["keep-1.txt", "keep-2.txt"]
     assert not marker.exists()
