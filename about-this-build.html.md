@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-23 15:39 UTC** from commit 4c9e9d4 on branch master, for **dol 0.4.15** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:47 UTC** from commit 16ed4f6 on branch master, for **dol 0.4.16** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,9 +9,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4c9e9d4cdce3e9161b77da326f2a2070705cc286 |
+| Commit              | 16ed4f65992404ea8510a4637281ce46ad4f249d |
 | Branch              | master                                   |
-| Tags at this commit | 0.4.15                                   |
+| Tags at this commit | 0.4.16                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/dol            |
 
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/dol                                                                    |
-| Run          | 51370396096                                                                   |
+| Run          | 51372148075                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 7e9b3e15225505f156c729cc83bfdcdc655989d8 (in the history of the built commit) |
+| Event commit | 26d2a8db3a3ca7d8f233cdc9e37d851bfbbe4314 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.4.15, the same as the documented version.
+Latest release: 0.4.16, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 4c9e9d4cdce3e9161b77da326f2a2070705cc286
+git checkout 16ed4f65992404ea8510a4637281ce46ad4f249d
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -2078,7 +2078,8 @@
 
 <span class="sd">    Note:</span>
 <span class="sd">        If your store contains keys that don't fit the format, key_codec will</span>
-<span class="sd">        raise a ``ValueError``. To remedy this, you can use the ``st.filt_iter`` to</span>
+<span class="sd">        raise a ``ValueError``, or ignore what follows the format (``a.json.bak`` for</span>
+<span class="sd">        ``{name}.json``). To remedy this, you can use the ``st.filt_iter`` to</span>
 <span class="sd">        filter out keys that don't fit the format, before you wrap the store with</span>
 <span class="sd">        ``st.key_codec``.</span>
 
@@ -2203,7 +2204,8 @@
 
 <span class="sd">        Note:</span>
 <span class="sd">            If your store contains keys that don't fit the format, key_codec will</span>
-<span class="sd">            raise a ``ValueError``. To remedy this, you can use the ``st.filt_iter`` to</span>
+<span class="sd">            raise a ``ValueError``, or ignore what follows the format (``a.json.bak`` for</span>
+<span class="sd">            ``{name}.json``). To remedy this, you can use the ``st.filt_iter`` to</span>
 <span class="sd">            filter out keys that don't fit the format, before you wrap the store with</span>
 <span class="sd">            ``st.key_codec``.</span>
 <span class="sd">        """</span>
@@ -2251,10 +2253,17 @@
 <span class="sd">        ... )</span>
 <span class="sd">        &gt;&gt;&gt; st.str_to_dict('root/life/v_30.json')</span>
 <span class="sd">        {'i01_': 'life', 'ver': 30}</span>
+
+<span class="sd">        Text after the template is ignored; use ``match_str`` (or ``filt_iter``, for a</span>
+<span class="sd">        store) to accept only strings that match as a whole.</span>
+
+<span class="sd">        &gt;&gt;&gt; st.str_to_dict('root/life/v_30.json.bak')</span>
+<span class="sd">        {'i01_': 'life', 'ver': 30}</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">s</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_regex</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+        <span class="c1"># The whole string first, so that what match_str accepts is parsed as such</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_regex</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_regex</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_from_str_funcs</span><span class="p">[</span><span class="n">k</span><span class="p">](</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">match</span><span class="o">.</span><span class="n">groupdict</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
         <span class="k">else</span><span class="p">:</span>
@@ -2511,7 +2520,7 @@
 <a class="viewcode-back" href="../../_autosummary/dol.paths.html#dol.paths.KeyTemplate.match_str">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">match_str</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">        Returns True iff the string matches the template.</span>
+<span class="sd">        Returns True iff the whole string matches the template.</span>
 
 <span class="sd">        &gt;&gt;&gt; st = KeyTemplate(</span>
 <span class="sd">        ...     r'root/{}/v_{ver:03.0f:\d+}.json', from_str_funcs={'ver': int},</span>
@@ -2520,8 +2529,10 @@
 <span class="sd">        True</span>
 <span class="sd">        &gt;&gt;&gt; st.match_str('this/does/not_match')</span>
 <span class="sd">        False</span>
+<span class="sd">        &gt;&gt;&gt; st.match_str('root/life/v_042.json.bak')</span>
+<span class="sd">        False</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_regex</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_regex</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">match_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -2686,7 +2697,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=364eb38c"></script>
+</div><script src="../../_static/documentation_options.js?v=16ff2967"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

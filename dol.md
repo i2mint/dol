@@ -1,4 +1,4 @@
-> built 2026-12-23 15:39 UTC from 4c9e9d4 (master) · dol 0.4.15. Details: build_info.json
+> built 2026-12-23 15:47 UTC from 16ed4f6 (master) · dol 0.4.16. Details: build_info.json
 
 # index.html.md
 
@@ -6417,7 +6417,8 @@ the mapping with a key mappings.
 
 #### NOTE
 If your store contains keys that don’t fit the format, key_codec will
-raise a `ValueError`. To remedy this, you can use the `st.filt_iter` to
+raise a `ValueError`, or ignore what follows the format (`a.json.bak` for
+`{name}.json`). To remedy this, you can use the `st.filt_iter` to
 filter out keys that don’t fit the format, before you wrap the store with
 `st.key_codec`.
 
@@ -6551,13 +6552,14 @@ the mapping with a key mappings.
 
 #### NOTE
 If your store contains keys that don’t fit the format, key_codec will
-raise a `ValueError`. To remedy this, you can use the `st.filt_iter` to
+raise a `ValueError`, or ignore what follows the format (`a.json.bak` for
+`{name}.json`). To remedy this, you can use the `st.filt_iter` to
 filter out keys that don’t fit the format, before you wrap the store with
 `st.key_codec`.
 
 #### match_str(s)
 
-Returns True iff the string matches the template.
+Returns True iff the whole string matches the template.
 
 ```pycon
 >>> st = KeyTemplate(
@@ -6566,6 +6568,8 @@ Returns True iff the string matches the template.
 >>> st.match_str('root/life/v_042.json')
 True
 >>> st.match_str('this/does/not_match')
+False
+>>> st.match_str('root/life/v_042.json.bak')
 False
 ```
 
@@ -6636,6 +6640,14 @@ Parses the input string and returns a dictionary of extracted values.
 ...     from_str_funcs={'ver': int},
 ... )
 >>> st.str_to_dict('root/life/v_30.json')
+{'i01_': 'life', 'ver': 30}
+```
+
+Text after the template is ignored; use `match_str` (or `filt_iter`, for a
+store) to accept only strings that match as a whole.
+
+```pycon
+>>> st.str_to_dict('root/life/v_30.json.bak')
 {'i01_': 'life', 'ver': 30}
 ```
 
@@ -18584,7 +18596,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 15:39 UTC** from commit 4c9e9d4 on branch master, for **dol 0.4.15** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:47 UTC** from commit 16ed4f6 on branch master, for **dol 0.4.16** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -18593,9 +18605,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4c9e9d4cdce3e9161b77da326f2a2070705cc286 |
+| Commit              | 16ed4f65992404ea8510a4637281ce46ad4f249d |
 | Branch              | master                                   |
-| Tags at this commit | 0.4.15                                   |
+| Tags at this commit | 0.4.16                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/dol            |
 
@@ -18604,9 +18616,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/dol                                                                    |
-| Run          | 51370396096                                                                   |
+| Run          | 51372148075                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 7e9b3e15225505f156c729cc83bfdcdc655989d8 (in the history of the built commit) |
+| Event commit | 26d2a8db3a3ca7d8f233cdc9e37d851bfbbe4314 (in the history of the built commit) |
 
 ## Tools
 
@@ -18631,13 +18643,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.4.15, the same as the documented version.
+Latest release: 0.4.16, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 4c9e9d4cdce3e9161b77da326f2a2070705cc286
+git checkout 16ed4f65992404ea8510a4637281ce46ad4f249d
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

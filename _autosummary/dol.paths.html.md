@@ -256,7 +256,8 @@ the mapping with a key mappings.
 
 #### NOTE
 If your store contains keys that don’t fit the format, key_codec will
-raise a `ValueError`. To remedy this, you can use the `st.filt_iter` to
+raise a `ValueError`, or ignore what follows the format (`a.json.bak` for
+`{name}.json`). To remedy this, you can use the `st.filt_iter` to
 filter out keys that don’t fit the format, before you wrap the store with
 `st.key_codec`.
 
@@ -390,13 +391,14 @@ the mapping with a key mappings.
 
 #### NOTE
 If your store contains keys that don’t fit the format, key_codec will
-raise a `ValueError`. To remedy this, you can use the `st.filt_iter` to
+raise a `ValueError`, or ignore what follows the format (`a.json.bak` for
+`{name}.json`). To remedy this, you can use the `st.filt_iter` to
 filter out keys that don’t fit the format, before you wrap the store with
 `st.key_codec`.
 
 #### match_str(s)
 
-Returns True iff the string matches the template.
+Returns True iff the whole string matches the template.
 
 ```pycon
 >>> st = KeyTemplate(
@@ -405,6 +407,8 @@ Returns True iff the string matches the template.
 >>> st.match_str('root/life/v_042.json')
 True
 >>> st.match_str('this/does/not_match')
+False
+>>> st.match_str('root/life/v_042.json.bak')
 False
 ```
 
@@ -475,6 +479,14 @@ Parses the input string and returns a dictionary of extracted values.
 ...     from_str_funcs={'ver': int},
 ... )
 >>> st.str_to_dict('root/life/v_30.json')
+{'i01_': 'life', 'ver': 30}
+```
+
+Text after the template is ignored; use `match_str` (or `filt_iter`, for a
+store) to accept only strings that match as a whole.
+
+```pycon
+>>> st.str_to_dict('root/life/v_30.json.bak')
 {'i01_': 'life', 'ver': 30}
 ```
 
