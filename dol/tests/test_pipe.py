@@ -44,8 +44,9 @@ def test_the_error_has_a_note_that_says_where():
 @pytest.mark.skipif(sys.version_info < (3, 11), reason="notes came with Python 3.11")
 def test_the_note_stays_short_for_a_long_input():
     with pytest.raises(ValueError) as excinfo:
-        Pipe(lambda x, *, y: x, boom)("a" * 10_000, y="b" * 10_000)
-    assert len(excinfo.value.__notes__[0]) < 1000
+        Pipe(lambda x, *_, y: x, boom)("a" * 10_000, *range(5_000), y="b" * 10_000)
+    (note,) = excinfo.value.__notes__
+    assert len(note) < 1000 and "boom(x) (index=1)" in note
 
 
 def test_nested_pipes_keep_the_innermost_context():
