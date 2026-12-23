@@ -13,6 +13,7 @@ Main entry points:
     b'hello'
 """
 
+import copy
 import os
 import shutil
 import tempfile
@@ -652,7 +653,7 @@ ZipFileStreamsReader.__doc__ = (
     """Like ZipFilesReader, but objects returned are file streams instead."""
 )
 
-from dol.errors import OverWritesNotAllowedError
+from dol.errors import DeletionsNotAllowed, OverWritesNotAllowedError
 
 
 class OverwriteNotAllowed(FileExistsError, OverWritesNotAllowedError): ...
@@ -871,7 +872,7 @@ class ZipFiles(KvPersister):
         when there is no entry ``k``.
         """
         if self.zip_writer_opened:
-            raise OverwriteNotAllowed(
+            raise DeletionsNotAllowed(
                 f"When using the context mode, you're not allowed to delete a key: {k}"
             )
         _rewrite_zip_without(self.zip_filepath, k, **self._zipfile_init_kw)
@@ -899,20 +900,24 @@ ZipStore = ZipFiles  # back-compatibility alias
 def _rewrite_zip_without(zip_filepath, k, **zipfile_init_kw):
     """Replace the archive at ``zip_filepath`` by a copy without the entry ``k``.
 
-    The copy is written to a temporary file in the same folder and moved over the
-    archive with ``os.replace`` (atomic) once the archive is closed (Windows will not
-    replace an open file), so a failure leaves the archive unchanged.
+    The other entries are streamed, with their ``ZipInfo``, into a temporary file in
+    the same folder, which is flushed to disk and moved over the archive with
+    ``os.replace`` (atomic) once the archive is closed (Windows will not replace an
+    open file): a failure leaves the archive unchanged. A symbolic link is followed,
+    so the archive it points to is the one rewritten.
     """
-    if not os.path.isfile(zip_filepath):
+    zip_filepath = os.path.realpath(zip_filepath)
+    if not os.path.isfile(zip_filepath) or os.path.getsize(zip_filepath) == 0:
         raise KeyError(k)
-    folder = os.path.dirname(os.path.abspath(zip_filepath))
+    folder = os.path.dirname(zip_filepath)
     tmp = None
     try:
         with ZipFile(zip_filepath, mode="r") as src:
             infos = src.infolist()
             if not any(info.filename == k for info in infos):
                 raise KeyError(k)
-            if any(info.flag_bits & 0x1 for info in infos):
+            kept = [info for info in infos if info.filename != k]
+            if any(info.flag_bits & 0x1 for info in kept):
                 raise NotImplementedError(
                     "Deleting from an archive with encrypted entries is not "
                     "supported: zipfile cannot write them back encrypted."
@@ -920,16 +925,27 @@ def _rewrite_zip_without(zip_filepath, k, **zipfile_init_kw):
             fd, tmp = tempfile.mkstemp(dir=folder, prefix=".", suffix=".zip.tmp")
             with os.fdopen(fd, "wb") as fp:
                 with ZipFile(fp, mode="w", **zipfile_init_kw) as dst:
-                    for info in infos:
-                        if info.filename != k:
-                            dst.writestr(info, src.read(info))
+                    for info in kept:
+                        _copy_zip_entry(src, dst, info)
                     dst.comment = src.comment
+                fp.flush()
+                os.fsync(fp.fileno())
         shutil.copymode(zip_filepath, tmp)
         os.replace(tmp, zip_filepath)
     except BaseException:
         if tmp is not None and os.path.exists(tmp):
             os.remove(tmp)
         raise
+
+
+def _copy_zip_entry(src, dst, info):
+    """Copy one entry from the ``src`` to the ``dst`` ZipFile, streaming its data."""
+    out = copy.copy(info)  # dst sets offsets and sizes on it: leave src's alone
+    if info.is_dir():
+        dst.writestr(out, b"")
+        return
+    with src.open(info) as reader, dst.open(out, mode="w") as writer:
+        shutil.copyfileobj(reader, writer)
 
 
 PathString = str

@@ -5,6 +5,8 @@ import zipfile
 
 import pytest
 
+from dol import zipfiledol
+from dol.errors import DeletionsNotAllowed
 from dol.zipfiledol import ZipFiles
 
 
@@ -61,15 +63,15 @@ def test_the_archive_is_unchanged_when_the_rewrite_fails(tmp_path, monkeypatch):
     z = _zip(path, {"a.txt": b"A", "b.txt": b"B", "c.txt": b"C"})
     before = path.read_bytes()
     calls = []
-    real_writestr = zipfile.ZipFile.writestr
+    real_copy = zipfiledol.shutil.copyfileobj
 
-    def failing_writestr(self, *args, **kwargs):
-        calls.append(args[0])
+    def failing_copy(*args, **kwargs):
+        calls.append(args)
         if len(calls) == 2:
             raise OSError("disk full")
-        return real_writestr(self, *args, **kwargs)
+        return real_copy(*args, **kwargs)
 
-    monkeypatch.setattr(zipfile.ZipFile, "writestr", failing_writestr)
+    monkeypatch.setattr(zipfiledol.shutil, "copyfileobj", failing_copy)
     with pytest.raises(OSError, match="disk full"):
         del z["a.txt"]
     monkeypatch.undo()
@@ -101,3 +103,68 @@ def test_entry_metadata_and_archive_comment_are_kept(tmp_path):
         assert kept.comment == b"entry note"
         assert zf.comment == b"archive note"
         assert zf.read("a.txt") == b"A" * 1000
+
+
+def test_deleting_the_last_entry_leaves_an_empty_archive(tmp_path):
+    path = tmp_path / "a.zip"
+    z = _zip(path, {"a.txt": b"A"})
+    del z["a.txt"]
+    assert list(z) == [] and "a.txt" not in z
+    with zipfile.ZipFile(path) as zf:
+        assert zf.testzip() is None
+    z["b.txt"] = b"B"
+    assert list(z) == ["b.txt"]
+
+
+def test_deleting_from_an_empty_file_raises_key_error(tmp_path):
+    path = tmp_path / "a.zip"
+    path.write_bytes(b"")
+    with pytest.raises(KeyError):
+        del ZipFiles(str(path))["a.txt"]
+
+
+def test_deleting_in_context_mode_is_refused(tmp_path):
+    path = tmp_path / "a.zip"
+    z = _zip(path, {"a.txt": b"A"})
+    with z:
+        with pytest.raises(DeletionsNotAllowed):
+            del z["a.txt"]
+    assert list(z) == ["a.txt"]
+
+
+def _mark_encrypted(path, name):
+    """Set the 'encrypted' flag bit of entry ``name`` in its local and central headers."""
+    data = bytearray(path.read_bytes())
+    encoded = name.encode()
+    for signature, flag_at, name_at in ((b"PK\x03\x04", 6, 30), (b"PK\x01\x02", 8, 46)):
+        start = 0
+        while (i := data.find(signature, start)) >= 0:
+            if data[i + name_at : i + name_at + len(encoded)] == encoded:
+                data[i + flag_at] |= 0x1
+            start = i + 1
+    path.write_bytes(bytes(data))
+
+
+def test_an_archive_keeping_an_encrypted_entry_is_refused(tmp_path):
+    path = tmp_path / "a.zip"
+    z = _zip(path, {"secret.txt": b"S", "plain.txt": b"P"})
+    _mark_encrypted(path, "secret.txt")
+    before = path.read_bytes()
+    with pytest.raises(NotImplementedError):
+        del z["plain.txt"]
+    assert path.read_bytes() == before
+    del z["secret.txt"]  # the encrypted entry itself can go
+    assert list(z) == ["plain.txt"]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permissions and symlinks")
+def test_mode_is_kept_and_a_symlink_is_followed(tmp_path):
+    target = tmp_path / "real.zip"
+    _zip(target, {"a.txt": b"A", "b.txt": b"B"})
+    os.chmod(target, 0o640)
+    link = tmp_path / "link.zip"
+    link.symlink_to(target)
+    del ZipFiles(str(link))["b.txt"]
+    assert link.is_symlink()
+    assert list(ZipFiles(str(target))) == ["a.txt"]
+    assert (os.stat(target).st_mode & 0o777) == 0o640
