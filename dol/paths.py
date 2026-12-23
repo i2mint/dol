@@ -1704,7 +1704,8 @@ class KeyTemplate:
 
     Note:
         If your store contains keys that don't fit the format, key_codec will
-        raise a ``ValueError``. To remedy this, you can use the ``st.filt_iter`` to
+        raise a ``ValueError``, or ignore what follows the format (``a.json.bak`` for
+        ``{name}.json``). To remedy this, you can use the ``st.filt_iter`` to
         filter out keys that don't fit the format, before you wrap the store with
         ``st.key_codec``.
 
@@ -1827,7 +1828,8 @@ class KeyTemplate:
 
         Note:
             If your store contains keys that don't fit the format, key_codec will
-            raise a ``ValueError``. To remedy this, you can use the ``st.filt_iter`` to
+            raise a ``ValueError``, or ignore what follows the format (``a.json.bak`` for
+            ``{name}.json``). To remedy this, you can use the ``st.filt_iter`` to
             filter out keys that don't fit the format, before you wrap the store with
             ``st.key_codec``.
         """
@@ -1869,10 +1871,17 @@ class KeyTemplate:
         ... )
         >>> st.str_to_dict('root/life/v_30.json')
         {'i01_': 'life', 'ver': 30}
+
+        Text after the template is ignored; use ``match_str`` (or ``filt_iter``, for a
+        store) to accept only strings that match as a whole.
+
+        >>> st.str_to_dict('root/life/v_30.json.bak')
+        {'i01_': 'life', 'ver': 30}
         """
         if s is None:
             return None
-        match = self._regex.match(s)
+        # The whole string first, so that what match_str accepts is parsed as such
+        match = self._regex.fullmatch(s) or self._regex.match(s)
         if match:
             return {k: self._from_str_funcs[k](v) for k, v in match.groupdict().items()}
         else:

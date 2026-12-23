@@ -413,3 +413,15 @@ def test_key_template_field_filters_match_whole_keys():
     template = KeyTemplate(r"v_{version:d:\d+}", from_str_funcs={"version": int})
     assert template.match_str("v_12") and not template.match_str("v_12x")
     assert template.match_dict({"version": 12}) and template.match_tuple((12,))
+
+
+def test_key_template_parses_what_its_filter_accepts_as_a_whole():
+    template = KeyTemplate(r"{name}.{ext::js|json}")
+    store = {"a.json": 1, "b.js": 2, "c.json.bak": 3}
+    parsed = template.key_codec("tuple")(template.filt_iter("str")(store))
+    assert sorted(parsed.items()) == [(("a", "json"), 1), (("b", "js"), 2)]
+
+
+def test_key_template_still_parses_a_string_that_goes_on_after_the_template():
+    template = KeyTemplate("pull/{number}", dflt_pattern=r"\d+")
+    assert template.str_to_dict("pull/12/files") == {"number": "12"}
