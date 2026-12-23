@@ -150,7 +150,7 @@ def test_an_archive_keeping_an_encrypted_entry_is_refused(tmp_path):
     z = _zip(path, {"secret.txt": b"S", "plain.txt": b"P"})
     _mark_encrypted(path, "secret.txt")
     before = path.read_bytes()
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(NotImplementedError, match="encrypted"):
         del z["plain.txt"]
     assert path.read_bytes() == before
     del z["secret.txt"]  # the encrypted entry itself can go
@@ -168,3 +168,19 @@ def test_mode_is_kept_and_a_symlink_is_followed(tmp_path):
     assert link.is_symlink()
     assert list(ZipFiles(str(target))) == ["a.txt"]
     assert (os.stat(target).st_mode & 0o777) == 0o640
+
+
+def test_a_read_only_archive_is_refused(tmp_path, monkeypatch):
+    path = tmp_path / "a.zip"
+    z = _zip(path, {"a.txt": b"A", "b.txt": b"B"})
+    before = path.read_bytes()
+    real_access = zipfiledol.os.access
+    monkeypatch.setattr(
+        zipfiledol.os,
+        "access",
+        lambda p, mode: False if mode == os.W_OK else real_access(p, mode),
+    )
+    with pytest.raises(PermissionError):
+        del z["a.txt"]
+    assert path.read_bytes() == before
+    assert sorted(os.listdir(tmp_path)) == ["a.zip"]

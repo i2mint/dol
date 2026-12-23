@@ -904,11 +904,15 @@ def _rewrite_zip_without(zip_filepath, k, **zipfile_init_kw):
     the same folder, which is flushed to disk and moved over the archive with
     ``os.replace`` (atomic) once the archive is closed (Windows will not replace an
     open file): a failure leaves the archive unchanged. A symbolic link is followed,
-    so the archive it points to is the one rewritten.
+    so the archive it points to is the one rewritten. A read-only archive is refused.
+    The new file keeps the archive's permission mode, not its owner or hard links;
+    an archive holding an entry zipfile cannot decompress cannot be rewritten.
     """
     zip_filepath = os.path.realpath(zip_filepath)
     if not os.path.isfile(zip_filepath) or os.path.getsize(zip_filepath) == 0:
         raise KeyError(k)
+    if not os.access(zip_filepath, os.W_OK):
+        raise PermissionError(f"The archive is read-only: {zip_filepath}")
     folder = os.path.dirname(zip_filepath)
     tmp = None
     try:
