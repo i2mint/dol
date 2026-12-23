@@ -1,4 +1,4 @@
-> built 2026-12-23 15:15 UTC from 69a2b96 (master) · dol 0.4.14. Details: build_info.json
+> built 2026-12-23 15:39 UTC from 4c9e9d4 (master) · dol 0.4.15. Details: build_info.json
 
 # index.html.md
 
@@ -12090,6 +12090,15 @@ was moved to pypi package: guide.
 
 pip install guide
 
+```pycon
+>>> from types import SimpleNamespace
+>>> a = Attrs(SimpleNamespace(x=1, y=SimpleNamespace(z=2), _hidden=3))
+>>> sorted(a)
+['x', 'y']
+>>> a['y']['z'].src
+2
+```
+
 #### update(`[E]`\*\*F) → None.  Update D from mapping/iterable E and F.
 
 If E present and has a .keys() method, does:     for k in E.keys(): D[k] = E[k]
@@ -18575,7 +18584,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 15:15 UTC** from commit 69a2b96 on branch master, for **dol 0.4.14** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:39 UTC** from commit 4c9e9d4 on branch master, for **dol 0.4.15** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -18584,9 +18593,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 69a2b96d70b97c7e079d3ae0dd20009a40d7aa5e |
+| Commit              | 4c9e9d4cdce3e9161b77da326f2a2070705cc286 |
 | Branch              | master                                   |
-| Tags at this commit | 0.4.14                                   |
+| Tags at this commit | 0.4.15                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/dol            |
 
@@ -18595,15 +18604,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/dol                                                                    |
-| Run          | 51365747423                                                                   |
+| Run          | 51370396096                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 9a6a92742c8ee0fe1b556700400a9e89627244dc (in the history of the built commit) |
+| Event commit | 7e9b3e15225505f156c729cc83bfdcdc655989d8 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.28  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -18622,14 +18631,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.4.14, the same as the documented version.
+Latest release: 0.4.15, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 69a2b96d70b97c7e079d3ae0dd20009a40d7aa5e
-pip install "epythet==0.2.26"
+git checkout 4c9e9d4cdce3e9161b77da326f2a2070705cc286
+pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
