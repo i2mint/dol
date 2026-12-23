@@ -1,8 +1,19 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T14:56:49.368662Z
-commit_sha,58c1056b4a194b2dd196c506c2cfebfbfebdeda6
-commit_message,Merge 9950a8ce46af915f3fd3f298c882f52ac49a747e into 93f8d4c006273bf6d3e3ebe17abb2c0891771a2b
+timestamp,2026-12-23T14:56:53.823894Z
+commit_sha,9950a8ce46af915f3fd3f298c882f52ac49a747e
+commit_message,"ZipFiles: delete an entry by rewriting the archive with zipfile
+
+`del z[k]` now copies every other entry (with its metadata) and the
+archive comment into a temporary file beside the archive, then replaces
+the archive with os.replace once it is closed: a failure on the way
+leaves the archive unchanged. A missing key (or archive) raises
+KeyError. Deleting inside the context (writer) mode raises
+OverwriteNotAllowed, like overwriting there. An archive with encrypted
+entries raises NotImplementedError, since zipfile cannot write them
+back encrypted. Overwriting a key goes through the same path.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 python_version,3.10
 metrics.umpyre_stats.num_functions,6246
 metrics.umpyre_stats.num_classes,1551
@@ -36,4 +47,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,6.861614465713501
+collection_duration_seconds,5.081755638122559
