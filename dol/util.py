@@ -764,7 +764,7 @@ class Pipe:
         json.JSONDecodeError`` matches. The context goes in ``error_obj.error_context``
         and, on Python 3.11 and later, in a note shown with the traceback. In nested
         pipes ``error_context`` is the innermost one, where the step failed; every pipe
-        adds its note. (Same behavior as ``i2.Pipe``.)
+        adds its note. (Like ``i2.Pipe``, and for the first function too.)
         """
         try:  # nothing here may replace the real error (a broken repr, a frozen error)
             context = {
@@ -783,9 +783,9 @@ class Pipe:
                     msg += f"on input {truncate_string_with_marker(f'{out}')}\n"
                     msg += "which was the output of previous function "
                     msg += f"\t{self._func_info_str(i - 1)}\n"
-                args_str = ", ".join(map(str, args))
-                kwargs_str = ", ".join(f"{k}={v}" for k, v in kwargs.items())
-                msg += f"The error was caused by calling {self} on ({args_str}, {kwargs_str})"
+                inputs = [f"{a}" for a in args] + [f"{k}={v}" for k, v in kwargs.items()]
+                inputs_str = ", ".join(map(truncate_string_with_marker, inputs))
+                msg += f"The error was caused by calling {self} on ({inputs_str})"
                 error_obj.add_note(msg)
         except Exception:
             pass
