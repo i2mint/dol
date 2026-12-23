@@ -1073,37 +1073,53 @@
         <span class="k">return</span> <span class="n">named_funcs</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="n">i</span><span class="p">,</span> <span class="n">out</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">out</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">first_func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mk_pipe_call_error</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-        <span class="k">try</span><span class="p">:</span>  <span class="c1"># first call has no exeption handling, but subsequent calls do</span>
             <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">func</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">other_funcs</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
                 <span class="n">out</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mk_pipe_call_error</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_add_pipe_call_context</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
+            <span class="k">raise</span>
         <span class="k">return</span> <span class="n">out</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_mk_pipe_call_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">error_obj</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">):</span>
-        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Error calling function </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_func_info_str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-        <span class="n">out_str</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2">"</span>
-        <span class="n">msg</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"on input </span><span class="si">{</span><span class="n">truncate_string_with_marker</span><span class="p">(</span><span class="n">out_str</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-        <span class="n">msg</span> <span class="o">+=</span> <span class="s2">"which was the output of previous function "</span>
-        <span class="n">msg</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\t</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_func_info_str</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-        <span class="n">args_str</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">args</span><span class="p">))</span>
-        <span class="n">kwargs_str</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
-        <span class="n">msg</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"The error was cause by calling </span><span class="si">{</span><span class="bp">self</span><span class="si">}</span><span class="s2"> on (</span><span class="si">{</span><span class="n">args_str</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">kwargs_str</span><span class="si">}</span><span class="s2">)</span><span class="se">\n</span><span class="s2">"</span>
-        <span class="n">msg</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"Error was: </span><span class="si">{</span><span class="n">error_obj</span><span class="si">}</span><span class="s2">"</span>
-        <span class="n">new_error_obj</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">error_obj</span><span class="p">)(</span><span class="n">msg</span><span class="p">)</span>
-        <span class="n">new_error_obj</span><span class="o">.</span><span class="n">error_context</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"Pipe"</span><span class="p">:</span> <span class="bp">self</span><span class="p">,</span>
-            <span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">,</span>
-            <span class="s2">"kwargs"</span><span class="p">:</span> <span class="n">kwargs</span><span class="p">,</span>
-            <span class="s2">"func_index"</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span>
-            <span class="s2">"func"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">funcs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
-            <span class="s2">"func_input"</span><span class="p">:</span> <span class="n">out</span><span class="p">,</span>
-        <span class="p">}</span>
-        <span class="k">return</span> <span class="n">new_error_obj</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_add_pipe_call_context</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">error_obj</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Add where the pipe failed to the step's own error, which is re-raised as is.</span>
+
+<span class="sd">        The error keeps its type, message and attributes, so ``except</span>
+<span class="sd">        json.JSONDecodeError`` matches. The context goes in ``error_obj.error_context``</span>
+<span class="sd">        and, on Python 3.11 and later, in a note shown with the traceback. In nested</span>
+<span class="sd">        pipes ``error_context`` is the innermost one, where the step failed; every pipe</span>
+<span class="sd">        adds its note. (Like ``i2.Pipe``, and for the first function too.) An error</span>
+<span class="sd">        *object* that is raised again later keeps the context of its first failure.</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>  <span class="c1"># nothing here may replace the real error (a broken repr, a frozen error)</span>
+            <span class="n">context</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="s2">"Pipe"</span><span class="p">:</span> <span class="bp">self</span><span class="p">,</span>
+                <span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">,</span>
+                <span class="s2">"kwargs"</span><span class="p">:</span> <span class="n">kwargs</span><span class="p">,</span>
+                <span class="s2">"func_index"</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span>
+                <span class="s2">"func"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">funcs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
+                <span class="s2">"func_input"</span><span class="p">:</span> <span class="n">out</span><span class="p">,</span>
+            <span class="p">}</span>
+            <span class="k">if</span> <span class="s2">"error_context"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">error_obj</span><span class="p">):</span>  <span class="c1"># keep the innermost pipe's</span>
+                <span class="n">error_obj</span><span class="o">.</span><span class="n">error_context</span> <span class="o">=</span> <span class="n">context</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">error_obj</span><span class="p">,</span> <span class="s2">"add_note"</span><span class="p">):</span>  <span class="c1"># Python 3.11+</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Error calling function </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_func_info_str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+                <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">msg</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"on input </span><span class="si">{</span><span class="n">truncate_string_with_marker</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+                    <span class="n">msg</span> <span class="o">+=</span> <span class="s2">"which was the output of previous function "</span>
+                    <span class="n">msg</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\t</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_func_info_str</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+                <span class="n">inputs</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">args</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="p">]</span>
+                <span class="n">inputs_str</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">truncate_string_with_marker</span><span class="p">,</span> <span class="n">inputs</span><span class="p">))</span>
+                <span class="n">msg</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"The error was caused by calling </span><span class="si">{</span><span class="bp">self</span><span class="si">}</span><span class="s2"> on (</span><span class="si">{</span><span class="n">inputs_str</span><span class="si">}</span><span class="s2">)"</span>
+                <span class="n">error_obj</span><span class="o">.</span><span class="n">add_note</span><span class="p">(</span>
+                    <span class="n">truncate_string_with_marker</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span> <span class="n">left_limit</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">right_limit</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+                <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_func_info_str</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
         <span class="n">func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">funcs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
@@ -2830,7 +2846,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=16ff2967"></script>
+</div><script src="../../_static/documentation_options.js?v=bfbf5d01"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
