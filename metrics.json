@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 5.940911054611206,
-  "commit_message": "Test: write the marker path in POSIX form (zipfile stores a backslash as /)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-  "commit_sha": "1f83f3478ffececd04e79213d39a4d5556ecd269",
+  "collection_duration_seconds": 5.737039089202881,
+  "commit_message": "ZipFiles: delete an entry by rewriting the archive with zipfile (#239)\n\nZipFiles deletes an entry by rewriting the archive with zipfile: the other entries are streamed into a temporary file beside the archive, flushed, and moved over it with os.replace once it is closed, so a failure leaves the archive unchanged. KeyError for a missing key, archive or empty file; PermissionError for a read-only archive; DeletionsNotAllowed in context mode; NotImplementedError when an encrypted entry would be kept. No external zip program is needed.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+  "commit_sha": "9a6a92742c8ee0fe1b556700400a9e89627244dc",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T15:12:49.284747Z",
+  "timestamp": "2026-12-23T15:14:37.393977Z",
   "workflow_status": {}
 }
