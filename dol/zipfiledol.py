@@ -14,6 +14,8 @@ Main entry points:
 """
 
 import os
+import shutil
+import tempfile
 from pathlib import Path
 from io import BytesIO
 from functools import partial, wraps
@@ -861,12 +863,18 @@ class ZipFiles(KvPersister):
                     return fp.write(v)
 
     def __delitem__(self, k):
-        try:
-            os.system(f"zip -d {self.zip_filepath} {k}")
-        except Exception as e:
-            raise KeyError(f"{e.__class__}: {e.args}")
-        # raise NotImplementedError("zipfile, the backend of ZipFiles, doesn't support deletion,
-        # so neither will we.")
+        """Remove the entry ``k`` by rewriting the archive without it.
+
+        The other entries (with their metadata) and the archive comment are copied
+        into a new file beside the archive, which then replaces it in one step: if
+        anything fails on the way, the archive is left as it was. Raises ``KeyError``
+        when there is no entry ``k``.
+        """
+        if self.zip_writer_opened:
+            raise OverwriteNotAllowed(
+                f"When using the context mode, you're not allowed to delete a key: {k}"
+            )
+        _rewrite_zip_without(self.zip_filepath, k, **self._zipfile_init_kw)
 
     def open(self):
         self.zip_writer = ZipFile(self.zip_filepath, mode="a", **self._zipfile_init_kw)
@@ -886,6 +894,44 @@ class ZipFiles(KvPersister):
 
 
 ZipStore = ZipFiles  # back-compatibility alias
+
+
+def _rewrite_zip_without(zip_filepath, k, **zipfile_init_kw):
+    """Replace the archive at ``zip_filepath`` by a copy without the entry ``k``.
+
+    The copy is written to a temporary file in the same folder and moved over the
+    archive with ``os.replace`` (atomic) once the archive is closed (Windows will not
+    replace an open file), so a failure leaves the archive unchanged.
+    """
+    if not os.path.isfile(zip_filepath):
+        raise KeyError(k)
+    folder = os.path.dirname(os.path.abspath(zip_filepath))
+    tmp = None
+    try:
+        with ZipFile(zip_filepath, mode="r") as src:
+            infos = src.infolist()
+            if not any(info.filename == k for info in infos):
+                raise KeyError(k)
+            if any(info.flag_bits & 0x1 for info in infos):
+                raise NotImplementedError(
+                    "Deleting from an archive with encrypted entries is not "
+                    "supported: zipfile cannot write them back encrypted."
+                )
+            fd, tmp = tempfile.mkstemp(dir=folder, prefix=".", suffix=".zip.tmp")
+            with os.fdopen(fd, "wb") as fp:
+                with ZipFile(fp, mode="w", **zipfile_init_kw) as dst:
+                    for info in infos:
+                        if info.filename != k:
+                            dst.writestr(info, src.read(info))
+                    dst.comment = src.comment
+        shutil.copymode(zip_filepath, tmp)
+        os.replace(tmp, zip_filepath)
+    except BaseException:
+        if tmp is not None and os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+
+
 PathString = str
 PathFilterFunc = Callable[[PathString], bool]
 
