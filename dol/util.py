@@ -784,7 +784,9 @@ class Pipe:
                     msg += f"on input {truncate_string_with_marker(f'{out}')}\n"
                     msg += "which was the output of previous function "
                     msg += f"\t{self._func_info_str(i - 1)}\n"
-                inputs = [f"{a}" for a in args] + [f"{k}={v}" for k, v in kwargs.items()]
+                inputs = [f"{a}" for a in args] + [
+                    f"{k}={v}" for k, v in kwargs.items()
+                ]
                 inputs_str = ", ".join(map(truncate_string_with_marker, inputs))
                 msg += f"The error was caused by calling {self} on ({inputs_str})"
                 error_obj.add_note(
