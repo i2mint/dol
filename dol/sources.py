@@ -957,10 +957,18 @@ class Attrs(ObjReader):
 
 
         pip install guide
+
+    >>> from types import SimpleNamespace
+    >>> a = Attrs(SimpleNamespace(x=1, y=SimpleNamespace(z=2), _hidden=3))
+    >>> sorted(a)
+    ['x', 'y']
+    >>> a['y']['z'].src
+    2
     """
 
     def __init__(self, obj, key_filt=not_underscore_prefixed, getattrs=dir):
         super().__init__(obj)
+        self.src = obj
         self._key_filt = key_filt
         self.getattrs = getattrs
 
