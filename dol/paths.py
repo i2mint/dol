@@ -1835,8 +1835,12 @@ class KeyTemplate:
         """
         self._assert_field_type(decoded, "decoded")
         self._assert_field_type(encoded, "encoded")
-        coder = getattr(self, f"{decoded}_to_{encoded}")
-        decoder = getattr(self, f"{encoded}_to_{decoded}")
+        coder = getattr(self, f"{decoded}_to_{encoded}", None)
+        decoder = getattr(self, f"{encoded}_to_{decoded}", None)
+        if coder is None or decoder is None:
+            raise ValueError(
+                f"There is no conversion both ways between {decoded!r} and {encoded!r}"
+            )
         return KeyCodec(coder, decoder)
 
     def filt_iter(self, field_type: FieldTypeNames = "str"):
@@ -1858,8 +1862,14 @@ class KeyTemplate:
             # The user wants to filter a store with the default
             return self.filt_iter()(field_type)
         self._assert_field_type(field_type, "field_type")
-        filt_func = getattr(self, f"match_{field_type}")
-        return filt_iter(filt=filt_func)
+        if field_type == "single":
+            if self._n_fields != 1:
+                raise ValueError(
+                    "A single value is the key of a template with one field only; "
+                    f"this one has {self._n_fields}: {self._original_template!r}"
+                )
+            return filt_iter(filt=lambda k: self.match_str(self.single_to_str(k)))
+        return filt_iter(filt=getattr(self, f"match_{field_type}"))
 
     # @_return_none_if_none_input
     def str_to_dict(self, s: str) -> dict:
@@ -2120,7 +2130,7 @@ class KeyTemplate:
         return self.match_str(self.tuple_to_str(param_vals))
 
     def match_namedtuple(self, params: namedtuple) -> bool:
-        return self.match_str(self.namedtuple_to_str(params))
+        return self.match_dict(self.namedtuple_to_dict(params))
 
     def match_simple_str(self, params: str) -> bool:
         return self.match_str(self.simple_str_to_str(params))
