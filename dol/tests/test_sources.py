@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 from dol import Attrs
 
 
@@ -29,3 +31,12 @@ def test_attrs_of_a_module_file(tmp_path):
     attrs = Attrs.module_from_path(str(path), name="some_module")
     assert list(attrs) == ["foo"]
     assert attrs["foo"].src() == 42
+
+
+def test_a_missing_attribute_is_a_missing_key():
+    attrs = Attrs(SimpleNamespace(x=1))
+    assert "x" in attrs and "y" not in attrs
+    assert attrs.get("y") is None
+    for error in (KeyError, AttributeError):  # it was an AttributeError only
+        with pytest.raises(error, match="no attribute 'y'"):
+            attrs["y"]
