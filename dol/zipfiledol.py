@@ -17,6 +17,7 @@ import copy
 import os
 import shutil
 import tempfile
+from contextlib import suppress
 from pathlib import Path
 from io import BytesIO
 from functools import partial, wraps
@@ -774,8 +775,10 @@ class ZipFiles(KvPersister):
         allow_overwrites=True,
         pwd=None,
     ):
-        self.zip_filepath = fullpath(zip_filepath)
-        self.zip_filepath = zip_filepath
+        # Absolute, but not normalized: in "link/../a.zip" the ".." is of the link's target
+        self.zip_filepath = os.path.join(
+            os.getcwd(), os.path.expanduser(os.fspath(zip_filepath))
+        )
         self.zip_writer_opened = False
         self.allow_overwrites = allow_overwrites
         self._zipfile_init_kw = dict(self._zipfile_init_kw, compression=compression)
@@ -911,8 +914,6 @@ def _rewrite_zip_without(zip_filepath, k, **zipfile_init_kw):
     zip_filepath = os.path.realpath(zip_filepath)
     if not os.path.isfile(zip_filepath) or os.path.getsize(zip_filepath) == 0:
         raise KeyError(k)
-    if not os.access(zip_filepath, os.W_OK):
-        raise PermissionError(f"The archive is read-only: {zip_filepath}")
     folder = os.path.dirname(zip_filepath)
     tmp = None
     try:
@@ -926,6 +927,8 @@ def _rewrite_zip_without(zip_filepath, k, **zipfile_init_kw):
                     "Deleting from an archive with encrypted entries is not "
                     "supported: zipfile cannot write them back encrypted."
                 )
+            if not os.access(zip_filepath, os.W_OK):
+                raise PermissionError(f"The archive is read-only: {zip_filepath}")
             fd, tmp = tempfile.mkstemp(dir=folder, prefix=".", suffix=".zip.tmp")
             with os.fdopen(fd, "wb") as fp:
                 with ZipFile(fp, mode="w", **zipfile_init_kw) as dst:
@@ -937,8 +940,9 @@ def _rewrite_zip_without(zip_filepath, k, **zipfile_init_kw):
         shutil.copymode(zip_filepath, tmp)
         os.replace(tmp, zip_filepath)
     except BaseException:
-        if tmp is not None and os.path.exists(tmp):
-            os.remove(tmp)
+        if tmp is not None:
+            with suppress(OSError):  # gone, or held by another process (on Windows)
+                os.remove(tmp)
         raise
 
 
@@ -971,7 +975,7 @@ def remove_some_entries_from_zip(
 ):
     """Removes specific keys from a zip file.
 
-    :param zip_source: zip filepath, bytes, or whatever a ``ZipFiles`` can take
+    :param zip_source: zip filepath, or whatever a ``ZipFiles`` can take
     :param keys_to_be_removed: An iterable of keys or a boolean filter function
     :param ask_before_before_deleting: True (default) if the user should be
         presented with the keys first, and asked permission to delete.
@@ -993,7 +997,8 @@ def remove_some_entries_from_zip(
         if isinstance(keys_to_be_removed, str):
             keys_to_be_removed = [keys_to_be_removed]
         assert isinstance(keys_to_be_removed, Iterable)
-        keys_to_be_removed = lambda x: x in set(keys_to_be_removed)
+        names = set(keys_to_be_removed)
+        keys_to_be_removed = lambda x: x in names
     keys_that_will_be_deleted = list(filter(keys_to_be_removed, z))
     if keys_that_will_be_deleted:
         if remove_action == "delete":
