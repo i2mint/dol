@@ -124,8 +124,8 @@ True
 Whether the key `k` of `store` is inside every `filt_iter` scope of its layers.
 
 A side-effect-free probe: nothing is read or written. `k` is followed through the layers
-outermost first; each layer’s `filt_iter` predicates are applied to the key \*as it
-enters that layer\*, which is what `store[k] = v` would do, then `_id_of_key` maps it
+outermost first; each layer’s `filt_iter` predicates are applied to the key *as it
+enters that layer*, which is what `store[k] = v` would do, then `_id_of_key` maps it
 for the layer below. A leaf that has an `is_valid_key` method (e.g. `Files`) is asked
 about the innermost key last.
 

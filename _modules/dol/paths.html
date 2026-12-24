@@ -2211,8 +2211,12 @@
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_assert_field_type</span><span class="p">(</span><span class="n">decoded</span><span class="p">,</span> <span class="s2">"decoded"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_assert_field_type</span><span class="p">(</span><span class="n">encoded</span><span class="p">,</span> <span class="s2">"encoded"</span><span class="p">)</span>
-        <span class="n">coder</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">decoded</span><span class="si">}</span><span class="s2">_to_</span><span class="si">{</span><span class="n">encoded</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">decoder</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">encoded</span><span class="si">}</span><span class="s2">_to_</span><span class="si">{</span><span class="n">decoded</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">coder</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">decoded</span><span class="si">}</span><span class="s2">_to_</span><span class="si">{</span><span class="n">encoded</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">decoder</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">encoded</span><span class="si">}</span><span class="s2">_to_</span><span class="si">{</span><span class="n">decoded</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">coder</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">decoder</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"There is no conversion both ways between </span><span class="si">{</span><span class="n">decoded</span><span class="si">!r}</span><span class="s2"> and </span><span class="si">{</span><span class="n">encoded</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="n">KeyCodec</span><span class="p">(</span><span class="n">coder</span><span class="p">,</span> <span class="n">decoder</span><span class="p">)</span></div>
 
 
@@ -2237,8 +2241,14 @@
             <span class="c1"># The user wants to filter a store with the default</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">filt_iter</span><span class="p">()(</span><span class="n">field_type</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_assert_field_type</span><span class="p">(</span><span class="n">field_type</span><span class="p">,</span> <span class="s2">"field_type"</span><span class="p">)</span>
-        <span class="n">filt_func</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"match_</span><span class="si">{</span><span class="n">field_type</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">filt_iter</span><span class="p">(</span><span class="n">filt</span><span class="o">=</span><span class="n">filt_func</span><span class="p">)</span></div>
+        <span class="k">if</span> <span class="n">field_type</span> <span class="o">==</span> <span class="s2">"single"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_fields</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s2">"A single value is the key of a template with one field only; "</span>
+                    <span class="sa">f</span><span class="s2">"this one has </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_fields</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_original_template</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span>
+            <span class="k">return</span> <span class="n">filt_iter</span><span class="p">(</span><span class="n">filt</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">match_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">single_to_str</span><span class="p">(</span><span class="n">k</span><span class="p">)))</span>
+        <span class="k">return</span> <span class="n">filt_iter</span><span class="p">(</span><span class="n">filt</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"match_</span><span class="si">{</span><span class="n">field_type</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span></div>
 
 
     <span class="c1"># @_return_none_if_none_input</span>
@@ -2545,7 +2555,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">match_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tuple_to_str</span><span class="p">(</span><span class="n">param_vals</span><span class="p">))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">match_namedtuple</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="n">namedtuple</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">match_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">namedtuple_to_str</span><span class="p">(</span><span class="n">params</span><span class="p">))</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">match_dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">namedtuple_to_dict</span><span class="p">(</span><span class="n">params</span><span class="p">))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">match_simple_str</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">match_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">simple_str_to_str</span><span class="p">(</span><span class="n">params</span><span class="p">))</span>
@@ -2697,7 +2707,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=bfbf5d01"></script>
+</div><script src="../../_static/documentation_options.js?v=1dc8ac46"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

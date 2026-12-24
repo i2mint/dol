@@ -1,4 +1,4 @@
-> built 2026-12-23 15:54 UTC from 61bd839 (master) · dol 0.4.17. Details: build_info.json
+> built 2026-12-24 08:24 UTC from 05b22b3 (master) · dol 0.4.18. Details: build_info.json
 
 # index.html.md
 
@@ -3388,8 +3388,8 @@ True
 Whether the key `k` of `store` is inside every `filt_iter` scope of its layers.
 
 A side-effect-free probe: nothing is read or written. `k` is followed through the layers
-outermost first; each layer’s `filt_iter` predicates are applied to the key \*as it
-enters that layer\*, which is what `store[k] = v` would do, then `_id_of_key` maps it
+outermost first; each layer’s `filt_iter` predicates are applied to the key *as it
+enters that layer*, which is what `store[k] = v` would do, then `_id_of_key` maps it
 for the layer below. A leaf that has an `is_valid_key` method (e.g. `Files`) is asked
 about the innermost key last.
 
@@ -18596,20 +18596,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 15:54 UTC** from commit 61bd839 on branch master, for **dol 0.4.17** (from pyproject.toml).
+This documentation was built on **2026-12-24 08:24 UTC** from commit 05b22b3 on branch master, for **dol 0.4.18** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.4.17) is ahead of the latest release on PyPI (0.4.16): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 61bd83928a0912d4e93d83a322a383417b1c6b08 |
+| Commit              | 05b22b371979d734076072b85918b303f66de0df |
 | Branch              | master                                   |
-| Tags at this commit | 0.4.17                                   |
+| Tags at this commit | 0.4.18                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/dol            |
 
@@ -18618,15 +18616,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/dol                                                                    |
-| Run          | 51373817314                                                                   |
+| Run          | 51544605684                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | da37f27a939df929c1c1c0f70e072e49746ba0e4 (in the history of the built commit) |
+| Event commit | c7d297c79ea3c9208a441ee0b72f57584e9e3524 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.28  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -18645,14 +18643,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.4.16, older than the documented version (0.4.17).
+Latest release: 0.4.18, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 61bd83928a0912d4e93d83a322a383417b1c6b08
-pip install "epythet==0.2.28"
+git checkout 05b22b371979d734076072b85918b303f66de0df
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
