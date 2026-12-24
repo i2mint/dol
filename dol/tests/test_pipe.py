@@ -64,3 +64,18 @@ def test_an_input_whose_repr_fails_does_not_replace_the_error():
 
     with pytest.raises(ValueError, match="boom"):
         Pipe(BadRepr, boom)()
+
+
+@pytest.mark.skipif(sys.version_info < (3, 11), reason="exceptions have no notes")
+def test_an_error_object_raised_again_has_each_note_once():
+    error = ValueError("one object")
+
+    def step(x):
+        raise error
+
+    pipe = Pipe(step, str)
+    for x in (1, 1, 2, 1):
+        with pytest.raises(ValueError):
+            pipe(x)
+    assert len(error.__notes__) == 2  # on 1, and on 2
+    assert error.error_context["args"] == (1,)
