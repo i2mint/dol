@@ -184,6 +184,8 @@ pip install guide
 ['x', 'y']
 >>> a['y']['z'].src
 2
+>>> 'w' in a, a.get('w', 'no such name')
+(False, 'no such name')
 ```
 
 #### update(`[E]`\*\*F) → None.  Update D from mapping/iterable E and F.
