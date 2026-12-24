@@ -1,4 +1,4 @@
-> built 2026-12-24 08:31 UTC from 1928248 (master) · dol 0.4.19. Details: build_info.json
+> built 2026-12-24 08:34 UTC from cc9f895 (master) · dol 0.4.20. Details: build_info.json
 
 # index.html.md
 
@@ -18455,7 +18455,7 @@ Removes mac junk keys from zip
 Removes specific keys from a zip file.
 
 * **Parameters:**
-  * **zip_source** – zip filepath, bytes, or whatever a `ZipFiles` can take
+  * **zip_source** – zip filepath, or whatever a `ZipFiles` can take
   * **keys_to_be_removed** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`bool`](https://docs.python.org/3/builtins/functions.html#bool)] | [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – An iterable of keys or a boolean filter function
   * **ask_before_before_deleting** – True (default) if the user should be
     presented with the keys first, and asked permission to delete.
@@ -18596,7 +18596,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-24 08:31 UTC** from commit 1928248 on branch master, for **dol 0.4.19** (from pyproject.toml).
+This documentation was built on **2026-12-24 08:34 UTC** from commit cc9f895 on branch master, for **dol 0.4.20** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -18605,9 +18605,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 1928248660a808de23bd4099f82fc6ce0343041d |
+| Commit              | cc9f895dbff719d64ee9c53c3389725457f97d4b |
 | Branch              | master                                   |
-| Tags at this commit | 0.4.19                                   |
+| Tags at this commit | 0.4.20                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/dol            |
 
@@ -18616,9 +18616,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/dol                                                                    |
-| Run          | 51545694894                                                                   |
+| Run          | 51546304279                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | cf5a27c5768e58542f760af33c1ff12df338c289 (in the history of the built commit) |
+| Event commit | e5f6a9ea23d80d900e02841d26b9a8c0202d3874 (in the history of the built commit) |
 
 ## Tools
 
@@ -18643,13 +18643,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.4.19, the same as the documented version.
+Latest release: 0.4.20, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/dol && cd dol
-git checkout 1928248660a808de23bd4099f82fc6ce0343041d
+git checkout cc9f895dbff719d64ee9c53c3389725457f97d4b
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

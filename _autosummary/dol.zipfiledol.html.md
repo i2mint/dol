@@ -340,7 +340,7 @@ Removes mac junk keys from zip
 Removes specific keys from a zip file.
 
 * **Parameters:**
-  * **zip_source** – zip filepath, bytes, or whatever a `ZipFiles` can take
+  * **zip_source** – zip filepath, or whatever a `ZipFiles` can take
   * **keys_to_be_removed** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`bool`](https://docs.python.org/3/builtins/functions.html#bool)] | [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – An iterable of keys or a boolean filter function
   * **ask_before_before_deleting** – True (default) if the user should be
     presented with the keys first, and asked permission to delete.
