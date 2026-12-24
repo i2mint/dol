@@ -38,5 +38,6 @@ def test_a_missing_attribute_is_a_missing_key():
     assert "x" in attrs and "y" not in attrs
     assert attrs.get("y") is None
     for error in (KeyError, AttributeError):  # it was an AttributeError only
-        with pytest.raises(error, match="no attribute 'y'"):
+        with pytest.raises(error, match="no attribute 'y'") as raised:
             attrs["y"]
+        assert (raised.value.name, raised.value.obj) == ("y", attrs.src)

@@ -944,14 +944,14 @@ class ObjReader:
             )
 
 
-# Pattern: Recursive navigation
-# Note: Moved dev to independent package called "guide"
 class _NoSuchAttribute(KeyError, AttributeError):
     """A missing key of a mapping whose keys are attribute names."""
 
     __str__ = Exception.__str__  # KeyError's shows the repr of the message
 
 
+# Pattern: Recursive navigation
+# Note: Moved dev to independent package called "guide"
 @cached_keys(keys_cache=set, name="Attrs")
 class Attrs(ObjReader):
     """A simple recursive KvReader for the attributes of a python object.
@@ -1004,7 +1004,9 @@ class Attrs(ObjReader):
         try:
             value = getattr(self.src, k)
         except AttributeError as error:
-            raise _NoSuchAttribute(*error.args) from error
+            missing = _NoSuchAttribute(*error.args)
+            missing.name, missing.obj = error.name, error.obj
+            raise missing from error
         return self.__class__(value, self._key_filt, self.getattrs)
 
     def __repr__(self):
