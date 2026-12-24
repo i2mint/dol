@@ -66,6 +66,18 @@ def test_entries_are_removed_by_name_or_by_a_function(path, names, left, remove_
     assert sorted(ZipFiles(path)) == (left if remove_action == "delete" else list("abc"))
 
 
+def test_a_path_through_a_link_is_that_of_the_system(tmp_path):
+    (tmp_path / "real" / "sub").mkdir(parents=True)
+    try:
+        (tmp_path / "link").symlink_to(tmp_path / "real" / "sub")
+    except OSError:
+        pytest.skip("links need a permission here")
+    through_link = os.path.join(tmp_path, "link", "..", "a.zip")
+    with zipfile.ZipFile(through_link, "w") as z:
+        z.writestr("a", "a")
+    assert list(ZipFiles(through_link)) == ["a"]
+
+
 def test_the_names_may_come_from_a_generator(path):
     z = remove_some_entries_from_zip(path, (name for name in "ab"), False)
     assert list(z) == ["c"]

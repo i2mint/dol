@@ -775,7 +775,10 @@ class ZipFiles(KvPersister):
         allow_overwrites=True,
         pwd=None,
     ):
-        self.zip_filepath = fullpath(os.fspath(zip_filepath))
+        # Absolute, but not normalized: in "link/../a.zip" the ".." is of the link's target
+        self.zip_filepath = os.path.join(
+            os.getcwd(), os.path.expanduser(os.fspath(zip_filepath))
+        )
         self.zip_writer_opened = False
         self.allow_overwrites = allow_overwrites
         self._zipfile_init_kw = dict(self._zipfile_init_kw, compression=compression)
@@ -972,7 +975,7 @@ def remove_some_entries_from_zip(
 ):
     """Removes specific keys from a zip file.
 
-    :param zip_source: zip filepath, bytes, or whatever a ``ZipFiles`` can take
+    :param zip_source: zip filepath, or whatever a ``ZipFiles`` can take
     :param keys_to_be_removed: An iterable of keys or a boolean filter function
     :param ask_before_before_deleting: True (default) if the user should be
         presented with the keys first, and asked permission to delete.
