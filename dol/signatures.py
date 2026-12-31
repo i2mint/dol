@@ -1326,29 +1326,35 @@ class Sig(Signature, Mapping):
         """Returns a Sig instance, or a default signature if there was a ValueError
         trying to construct it.
 
-        For example, `time.time` doesn't have a signature
+        Some callables do not expose a signature. Here is one that takes no
+        arguments but explicitly refuses introspection:
 
-        >>> import time
-        >>> has_signature(time.time)
+        >>> class Opaque:
+        ...     @property
+        ...     def __signature__(self):
+        ...         raise ValueError("no signature available")
+        ...     def __call__(self):
+        ...         pass
+        >>> opaque = Opaque()
+        >>> has_signature(opaque)
         False
 
         But we can tell `Sig` to give it the default one:
 
-        >>> str(Sig.sig_or_default(time.time))
+        >>> str(Sig.sig_or_default(opaque))
         '(*no_sig_args, **no_sig_kwargs)'
 
         That's the default signature, which should work for most purposes.
         You can also specify what the default should be though.
 
-        >>> fake_signature = Sig(lambda *time_takes_no_arguments: ...)
-        >>> str(Sig.sig_or_default(time.time, fake_signature))
-        '(*time_takes_no_arguments)'
+        >>> fake_signature = Sig(lambda *args: ...)
+        >>> str(Sig.sig_or_default(opaque, fake_signature))
+        '(*args)'
 
-        Careful though. If you assign a signature to a function that is not aligned
-        with that actually functioning of the function, bad things will happen.
-        In this case, the actual signature of time is the empty signature:
+        Choose a fallback that reflects how the callable can actually be called.
+        In this case the correct signature is empty:
 
-        >>> str(Sig.sig_or_default(time.time, Sig(lambda: ...)))
+        >>> str(Sig.sig_or_default(opaque, Sig(lambda: ...)))
         '()'
         """
         try:

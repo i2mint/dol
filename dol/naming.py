@@ -312,18 +312,7 @@ def mk_extract_pattern(
     )
     assert name is not None
     mapping_dict = dict(format_dict, **{name: named_capture_patterns[name]})
-    p = re.compile(
-        "{}".format(
-            "|".join(["{" + re.escape(x) + "}" for x in list(mapping_dict.keys())])
-        )
-    )
-
-    return re.compile(
-        p.sub(
-            lambda x: mapping_dict[x.string[(x.start() + 1) : (x.end() - 1)]],
-            template,
-        )
-    )
+    return re.compile(template_to_pattern(mapping_dict, template))
 
 
 # TODO: Is dependent on path sep -- separate concern
@@ -763,7 +752,7 @@ class StrTupleDictWithPrefix(StrTupleDict):
 
         _prefix_pattern = "$|".join(
             [
-                x.format(**self.format_dict)
+                template_to_pattern(self.format_dict, x)
                 for x in sorted(
                     list(self.prefix_template_including_name.values()), key=len
                 )
@@ -773,11 +762,7 @@ class StrTupleDictWithPrefix(StrTupleDict):
         self.prefix_pattern = re.compile(_prefix_pattern)
 
         def _mk_prefix(self, *args, **kwargs):
-            """
-            Make a prefix for an uploads name that has has the path up to the first None argument.
-
-            :return: A string that is the prefix of a valid name
-            """
+            """Make a prefix from consecutive fields, omitting any trailing fields."""
             assert len(args) + len(kwargs) <= self.n_fields, (
                 "You have too many arguments"
             )
@@ -785,29 +770,21 @@ class StrTupleDictWithPrefix(StrTupleDict):
             if self.process_kwargs is not None:
                 kwargs = self.process_kwargs(**kwargs)
 
-            # ascertain that no fields were skipped (we can leave fields out at the end, but not in the middle)
-            a_name_was_skipped = False
+            last_name = None
+            field_omitted = False
             for name in self.fields:
                 if name not in kwargs:
-                    if a_name_was_skipped == True:
-                        raise ValueError(
-                            "You are making a PREFIX: This means you can't skip any fields. "
-                            "Once a name is omitted, you need to omit all further fields. "
-                            f"The name order is {self.fields}. You specified {tuple(kwargs.keys())}"
-                        )
-                    else:
-                        a_name_was_skipped = True
-
-            keep_kwargs = {}
-            last_name = None
-            for name in self.fields:
-                if name in kwargs:
-                    keep_kwargs[name] = kwargs[name]
-                    last_name = name
+                    field_omitted = True
+                elif field_omitted:
+                    raise ValueError(
+                        "You are making a PREFIX: This means you can't skip any fields. "
+                        "Once a name is omitted, you need to omit all further fields. "
+                        f"The name order is {self.fields}. You specified {tuple(kwargs.keys())}"
+                    )
                 else:
-                    break
+                    last_name = name
 
-            return self.prefix_template_including_name[last_name].format(**keep_kwargs)
+            return self.prefix_template_including_name[last_name].format(**kwargs)
 
         set_signature_of_func(_mk_prefix, [(s, None) for s in self.fields])
         self.mk_prefix = MethodType(_mk_prefix, self)
