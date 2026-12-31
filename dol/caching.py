@@ -947,7 +947,8 @@ def cache_this(
     ...     def __init__(self, backend_store_factory=CacheA):
     ...         # usually this would be a mapping interface to persistent storage:
     ...         self._backend_store = backend_store_factory()
-    ...         self.cache = ValueCodecs.default.pickle(self._backend_store)
+    ...         # Pin the protocol so the example prints the same bytes on every Python.
+    ...         self.cache = ValueCodecs.pickle(protocol=4)(self._backend_store)
     ...
     ...     @cache_with_pickle
     ...     def foo(self):

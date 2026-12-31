@@ -89,7 +89,7 @@ def resolve_function(obj: T) -> T | Callable:
     ...     @cached_property
     ...     def cached_prop(self):
     ...         pass
-    ...     partial_func = partial(partial)
+    ...     partial_func = partial(prop.fget, None)
 
     Note that ``prop`` is not callable, and you can't get its source.
 
@@ -112,6 +112,8 @@ def resolve_function(obj: T) -> T | Callable:
     Same goes with ``cached_property`` and ``partial``:
 
     >>> isinstance(inspect.getsource(resolve_function(C.cached_prop)), str)
+    True
+    >>> resolve_function(C.partial_func) is C.prop.fget
     True
     >>> isinstance(inspect.getsource(resolve_function(C.partial_func)), str)
     True

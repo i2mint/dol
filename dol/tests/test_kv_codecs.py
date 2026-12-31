@@ -2,6 +2,7 @@
 
 from dol.kv_codecs import ValueCodecs
 import inspect
+import pickle
 
 
 def test_kvcodec_user_story_01():
@@ -11,8 +12,6 @@ def test_kvcodec_user_story_01():
     # using the .pkl extension,
     # and you want to copy this data to a target backend, but saving them as gzipped
     # csvs with the csv.gz extension.
-
-    import pickle
 
     src_backend = {
         "file_1.pkl": pickle.dumps([["A", "B", "C"], ["one", "two", "three"]]),
@@ -121,7 +120,7 @@ def test_value_codecs():
     _test_codec(
         ValueCodecs.pickle(),
         [1, 2, 3],
-        b"\x80\x04\x95\x0b\x00\x00\x00\x00\x00\x00\x00]\x94(K\x01K\x02K\x03e.",
+        pickle.dumps([1, 2, 3]),
     )
 
     _test_codec(

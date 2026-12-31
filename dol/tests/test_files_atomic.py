@@ -18,12 +18,13 @@ from dol.filesys import mk_dirs_if_missing
 OLD, NEW = b"o" * 100_000, b"n" * 100_000
 
 # A child that writes NEW through an atomic store, stops half way (after the temp file
-# holds the first half), says so, and waits to be killed. It patches the private
-# ``atomic._as_chunks`` (how atomic_write splits its data) and relies on a 50 kB chunk
-# reaching the file at once (larger than the BufferedWriter buffer).
+# holds the first half), says so, and waits to be killed. Disable buffering in the
+# child so even a buffer larger than the first chunk cannot hide it from the parent.
 _HALF_WRITER = textwrap.dedent(
     """
     import sys, time
+    from functools import partial
+    from unittest.mock import patch
     from dol import Files, atomic
 
     def half_then_hang(data, who):
@@ -35,7 +36,8 @@ _HALF_WRITER = textwrap.dedent(
         return chunks()
 
     atomic._as_chunks = half_then_hang
-    Files(sys.argv[1], atomic=True)["k"] = b"n" * 100_000
+    with patch.object(atomic.os, "fdopen", partial(atomic.os.fdopen, buffering=0)):
+        Files(sys.argv[1], atomic=True)["k"] = b"n" * 100_000
     """
 )
 
